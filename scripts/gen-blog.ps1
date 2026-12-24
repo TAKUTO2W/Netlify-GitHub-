@@ -948,8 +948,9 @@ if ($newPosts.Count -gt 0) {
         type    = "blog"
         count   = $newPosts.Count
         date    = $today
-        message = "ブログ記事 $($newPosts.Count) 件を更新しました"
+        message = "ブログ記事を更新しました"
         names   = ($newPosts | ForEach-Object { $_.title }) -join "、"
+        items   = @($newPosts | ForEach-Object { [PSCustomObject]@{ id = $_.id; name = $_.title } })
     }
     $anns = @($currentUpdates.announcements) + @($ann)
     if ($anns.Count -gt 10) { $anns = $anns | Select-Object -Last 10 }

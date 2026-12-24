@@ -1219,6 +1219,13 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   margin-left: 11px;
   margin-top: 1px;
 }
+.update-banner-link {
+  display: block; margin-left: 11px; padding: 5px 0;
+  color: var(--text); font-size: 13px; line-height: 1.5;
+  text-decoration: underline; text-decoration-color: rgba(255,255,255,0.3); text-underline-offset: 3px;
+}
+.update-banner-link:hover { color: var(--red); }
+.update-banner-link .ti { margin-left: 4px; font-size: 12px; color: var(--red); }
 .update-banner-close {
   background: none; border: none; color: var(--text-muted);
   font-size: 16px; cursor: pointer; padding: 2px; flex-shrink: 0;

@@ -1180,6 +1180,7 @@ if ($newEventObjects.Count -gt 0) {
         date    = (Get-Date -Format "yyyy-MM-dd")
         message = "新着イベント $($newEventObjects.Count) 件を追加しました"
         names   = ($newEventObjects | Select-Object -First 3 | ForEach-Object { $_.name }) -join "、"
+        items   = @($newEventObjects | Select-Object -First 3 | ForEach-Object { [PSCustomObject]@{ id = $_.id; name = $_.name } })
     }
     $anns = @($currentUpdates.announcements) + @($ann)
     if ($anns.Count -gt 10) { $anns = $anns | Select-Object -Last 10 }

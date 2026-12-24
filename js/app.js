@@ -726,6 +726,20 @@ document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
 });
 
 // ===== UPDATE ANNOUNCEMENT BANNER =====
+// お知らせの記事名・イベント名を1つずつ、そのページへのリンクにする
+function updateLinks(a) {
+  const esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+  const seen = new Set();
+  // 重複の片付けで消えたイベントは出さない
+  const items = (a.items || []).filter(x => (a.type === 'blog' || EVENTS_DATA.some(e => e.id === x.id)) && !seen.has(x.name) && seen.add(x.name));
+  if (!items.length) return a.names ? `<div class="update-banner-item-names">└ ${esc(a.names)}</div>` : '';
+  // 記事は記事ページへ。イベントは個別ページが無い物もあるので、その場で詳細を開く
+  return items.map(x => {
+    const to = a.type === 'blog' ? `href="articles/${x.id}.html"` : `href="#" onclick="openModal(EVENTS_DATA.find(e => e.id === ${Number(x.id)}));return false"`;
+    return `<a class="update-banner-link" ${to}>${esc(x.name.replace(/｜20\d\d年.*$/, ''))}<i class="ti ti-chevron-right"></i></a>`;
+  }).join('');
+}
+
 function renderUpdateBanner() {
   if (!window.SITE_UPDATES) return;
   const anns = SITE_UPDATES.announcements;
@@ -747,7 +761,7 @@ function renderUpdateBanner() {
         <span>${a.message}</span>
         <span style="color:var(--text-muted);font-size:11px;margin-left:4px">${a.date}</span>
       </div>
-      ${a.names ? `<div class="update-banner-item-names">└ ${a.names}</div>` : ''}
+      ${updateLinks(a)}
     </div>`).join('');
 
   bannerEl.style.display = 'block';
