@@ -17,7 +17,9 @@ let state = {
   category: 'すべて',
   search: '',
   activeRegion: null,
+  page: 1,
 };
+const PAGE_SIZE = 50;   // イベント一覧の1ページの件数
 
 // ===== FAVORITES =====
 function getFavorites() {
@@ -82,13 +84,16 @@ function getFilteredEvents() {
 
 function formatDate(d) {
   const dt = new Date(d);
-  return `${dt.getMonth() + 1}月${dt.getDate()}日`;
+  return `${dt.getMonth() + 1}月${dt.getDate()}日${formatWeekday(dt)}`;
+}
+function formatWeekday(dt) {
+  return `（${'日月火水木金土'[dt.getDay()]}）`;
 }
 function formatDateRange(start, end) {
   const s = new Date(start), e = new Date(end);
-  if (start === end) return `${s.getMonth()+1}/${s.getDate()}`;
-  if (s.getMonth() === e.getMonth()) return `${s.getMonth()+1}/${s.getDate()}〜${e.getDate()}`;
-  return `${s.getMonth()+1}/${s.getDate()}〜${e.getMonth()+1}/${e.getDate()}`;
+  if (start === end) return formatDate(start);
+  if (s.getFullYear() === e.getFullYear() && s.getMonth() === e.getMonth()) return `${formatDate(start)}〜${e.getDate()}日${formatWeekday(e)}`;
+  return `${formatDate(start)}〜${formatDate(end)}`;
 }
 function getCatClass(cat) {
   const map = { 'レース': 'cat-race', 'カスタム・チューニング': 'cat-custom', 'モーターショー': 'cat-motor', 'クラシックカー': 'cat-classic', 'カーミーティング': 'cat-meeting', 'オフロード・SUV': 'cat-offroad' };
@@ -206,12 +211,11 @@ function renderEventCard(e) {
 
 function renderEventListItem(e) {
   const d = new Date(e.date);
-  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const fav = isFavorite(e.id);
   return `<div class="event-card-list${e.featured ? ' featured' : ''}" onclick="openModal(EVENTS_DATA.find(x=>x.id===${e.id}))">
     <div class="event-list-date">
-      <div class="event-list-month">${months[d.getMonth()]}</div>
-      <div class="event-list-day">${d.getDate()}</div>
+      <div class="event-list-day">${d.getMonth() + 1}月${d.getDate()}日</div>
+      <div class="event-list-week">${formatWeekday(d)}</div>
     </div>
     <div class="event-list-body">
       <div class="event-list-name">${e.name}</div>
@@ -224,12 +228,46 @@ function renderEventListItem(e) {
 
 function renderListView(events) {
   if (!events.length) return `<div class="empty-state"><i class="ti ti-calendar-off"></i><p>条件に合うイベントが見つかりません</p></div>`;
-  if (state.listMode === 'grid') {
-    return `<div class="events-grid">${events.map(renderEventCard).join('')}</div>`;
-  } else {
-    return `<div class="events-list">${events.map(renderEventListItem).join('')}</div>`;
-  }
+  // 条件を変えて件数が減ったときに、存在しないページを開かない
+  const pages = Math.ceil(events.length / PAGE_SIZE);
+  state.page = Math.min(Math.max(1, state.page), pages);
+  const from = (state.page - 1) * PAGE_SIZE;
+  const shown = events.slice(from, from + PAGE_SIZE);
+  const list = state.listMode === 'grid'
+    ? `<div class="events-grid">${shown.map(renderEventCard).join('')}</div>`
+    : `<div class="events-list">${shown.map(renderEventListItem).join('')}</div>`;
+  return list + renderPager(pages, events.length, from, shown.length);
 }
+
+function renderPager(pages, total, from, count) {
+  if (pages <= 1) return '';
+  const cur = state.page;
+  let nums = '';
+  for (let p = 1; p <= pages; p++) {
+    // 多いときは 最初・最後・今の前後1つ だけ出す
+    if (pages > 7 && p !== 1 && p !== pages && Math.abs(p - cur) > 1) {
+      if (p === 2 || p === pages - 1) nums += '<span class="pager-gap">…</span>';
+      continue;
+    }
+    nums += `<button class="pager-btn${p === cur ? ' active' : ''}"${p === cur ? ' aria-current="page"' : ''} onclick="goToPage(${p})">${p}</button>`;
+  }
+  return `<nav class="pager" aria-label="ページ送り">
+    <div class="pager-info">全${total}件中 ${from + 1}〜${from + count}件</div>
+    <div class="pager-btns">
+      <button class="pager-btn" onclick="goToPage(${cur - 1})"${cur === 1 ? ' disabled' : ''}>← 前へ</button>
+      ${nums}
+      <button class="pager-btn" onclick="goToPage(${cur + 1})"${cur === pages ? ' disabled' : ''}>次へ →</button>
+    </div>
+  </nav>`;
+}
+
+function goToPage(p) {
+  state.page = p;
+  renderMain();
+  const top = document.getElementById('event-count').getBoundingClientRect().top + window.scrollY - 90;
+  window.scrollTo(0, top);
+}
+window.goToPage = goToPage;
 
 function renderFavoritesView() {
   const favIds = getFavorites();
@@ -355,7 +393,11 @@ function renderJapanMap(events) {
 }
 
 // ===== MAIN RENDER =====
+let lastFilterKey = '';
 function renderMain() {
+  // 月・県・検索などの条件が変わったら1ページ目に戻す
+  const key = [state.view, state.year, state.month, state.region, state.prefecture, state.category, state.search].join('|');
+  if (key !== lastFilterKey) { state.page = 1; lastFilterKey = key; }
   const container = document.getElementById('main-content');
   // 月・カテゴリ・検索が変わると県ごとの件数も変わるので、描画のたびに作り直す
   buildPrefectureOptions();
