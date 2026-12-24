@@ -283,29 +283,6 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 .filter-select:focus { outline: none; border-color: var(--red); }
 .filter-select:hover { border-color: rgba(255,255,255,0.2); }
 
-.search-input {
-  background: var(--bg-dark);
-  border: 1px solid var(--border);
-  color: var(--text);
-  padding: 8px 12px 8px 36px;
-  border-radius: var(--radius);
-  font-size: 13px;
-  font-family: var(--font);
-  transition: border-color var(--transition);
-  min-width: 200px;
-  position: relative;
-}
-.search-wrap { position: relative; }
-.search-icon {
-  position: absolute;
-  left: 11px; top: 50%;
-  transform: translateY(-50%);
-  color: var(--text-muted);
-  font-size: 14px;
-  pointer-events: none;
-}
-.search-input:focus { outline: none; border-color: var(--red); }
-
 .filter-chips {
   display: flex;
   gap: 8px;
@@ -513,6 +490,24 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 .event-list-name { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 3px; }
 .event-list-meta { font-size: 12px; color: var(--text-muted); }
 .event-list-cat { flex-shrink: 0; }
+
+/* 住所・マップ・時間 */
+.event-place { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; font-size: 12px; color: var(--text-muted); }
+.map-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: 1px solid #3a3a40;
+  border-radius: 14px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.map-btn:hover { border-color: var(--red); }
+.event-time { font-size: 12px; font-weight: 700; color: #fff; white-space: nowrap; }
 
 /* ===== CALENDAR VIEW ===== */
 .calendar-grid {
@@ -1169,9 +1164,12 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   opacity: 0.92;
 }
 
+:root { --side-pad: 48px; }
+@media (max-width: 768px) { :root { --side-pad: 24px; } }
+
 /* ===== UPDATE ANNOUNCEMENT BANNER ===== */
 .update-banner {
-  margin: 0 var(--side-pad) 0;
+  margin: 16px var(--side-pad) 0;
   border-radius: 10px;
   background: linear-gradient(135deg, rgba(232,0,29,0.12) 0%, rgba(232,0,29,0.06) 100%);
   border: 1px solid rgba(232,0,29,0.35);
@@ -1227,6 +1225,44 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   transition: color 0.15s;
 }
 .update-banner-close:hover { color: var(--text-secondary); }
+
+/* ===== 世界ページのお知らせ・サイト内検索 ===== */
+.world-notice {
+  display: flex; align-items: center; gap: 14px;
+  margin: 12px var(--side-pad) 0; padding: 12px 16px;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: var(--bg-card); color: var(--text); text-decoration: none;
+  transition: border-color var(--transition);
+}
+.world-notice:hover { border-color: var(--red); }
+.world-notice > .ti-world { font-size: 22px; color: var(--red); }
+.world-notice > .ti-chevron-right { color: var(--text-muted); }
+.world-notice span { flex: 1; min-width: 0; }
+.world-notice b { display: block; font-size: 14px; }
+.world-notice small { color: var(--text-secondary); font-size: 12px; }
+.site-search {
+  display: flex; align-items: center; gap: 10px;
+  margin: 12px var(--side-pad) 0; padding: 6px 6px 6px 16px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--bg-card);
+}
+.site-search:focus-within { border-color: var(--red); }
+.site-search > .ti { color: var(--text-muted); font-size: 18px; }
+.site-search input {
+  flex: 1; min-width: 0; padding: 10px 0; border: 0; outline: 0; background: none;
+  color: var(--text); font: 16px var(--font); appearance: none;
+}
+.site-search input::-webkit-search-cancel-button { display: none; }
+.site-search button { border: 0; cursor: pointer; font-family: var(--font); }
+.site-search-clear { background: none; color: var(--text-muted); font-size: 16px; padding: 10px; }
+.site-search-go { background: var(--red); color: #fff; font-weight: 700; font-size: 14px; padding: 11px 22px; border-radius: 7px; }
+.quick-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px var(--side-pad) 0; }
+.quick-links a { padding: 8px 14px; border: 1px solid var(--border); border-radius: 999px; color: var(--text); font-size: 13px; text-decoration: none; }
+.quick-links a:hover { border-color: var(--red); }
+.modal-info { margin: 0 0 14px; font-size: 13px; }
+.modal-info:empty { display: none; }
+.modal-info div { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.modal-info dt { width: 64px; flex-shrink: 0; color: var(--text-muted); }
+.modal-info dd { margin: 0; line-height: 1.6; }
 
 /* ===== LINE BANNER ===== */
 .line-banner {

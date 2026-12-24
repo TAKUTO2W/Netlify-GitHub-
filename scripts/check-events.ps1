@@ -948,6 +948,17 @@ try {
         } catch { continue }
         $page = $sjis.GetString($res.RawContentStream.ToArray())
 
+        # 出典側で 2026年11月 と 2027年11月 のページが入れ替わっていて、終わった55件ほどを
+        # 来年の予定として載せていた（2026-12-25 に発見）。車イベントはほとんどが土日なので、
+        # その年の暦で土日が半分に満たないページは年が違うとみなして取り込まない。
+        $cells = @([regex]::Matches(($page -replace '<[^>]+>', ' ').Normalize([Text.NormalizationForm]::FormKC), '(\d{1,2})\s*月\s*(\d{1,2})\s*日') |
+                   Where-Object { [int]$_.Groups[1].Value -eq $ym.Month } | ForEach-Object { try { Get-Date -Year $ym.Year -Month $ym.Month -Day ([int]$_.Groups[2].Value) } catch {} })
+        $weekend = @($cells | Where-Object { $_.DayOfWeek -in @('Saturday', 'Sunday') }).Count
+        if ($cells.Count -ge 4 -and $weekend * 2 -lt $cells.Count) {
+            Write-Log "旧車催事暦: $($ym.ToString('yyyy-MM')) のページは曜日が合わないので飛ばす（$($cells.Count) 件中 土日 $weekend 件）"
+            continue
+        }
+
         foreach ($tr in [regex]::Matches($page, '(?s)<TR>(.*?)</TR>', 'IgnoreCase')) {
             $tds = @([regex]::Matches($tr.Groups[1].Value, '(?s)<TD[^>]*>(.*?)</TD>', 'IgnoreCase') |
                      ForEach-Object { (($_.Groups[1].Value -replace '<[^>]+>','') -replace '[\s　]+',' ').Trim() })
@@ -973,6 +984,7 @@ try {
             $epref = ""
             foreach ($p in $PREFS) { if ($tds[3] -match [regex]::Escape($p)) { $epref = $p; break } }
             $evenue = $tds[4]
+            $etime = if ($tds[1].Normalize([Text.NormalizationForm]::FormKC) -match '(\d{1,2}:\d{2})\s*[~〜～]\s*(\d{1,2}:\d{2})?') { ($Matches[1] -replace '^0', '') + '〜' + ([string]$Matches[2] -replace '^0', '') } else { '' }
             if ($evenue -match '^(会場|開催地)$') { $evenue = "" }
 
             # このサイトは1ページに複数イベントが並ぶだけでイベント個別URLが無い。
@@ -983,6 +995,7 @@ try {
             $discoveredEvents += [PSCustomObject]@{
                 name = $ename; date = $edate; prefecture = $epref; venue = $evenue
                 url = $eurl; source = "yogcal"
+                time = $etime
             }
             $newUrls += $eurl
         }
@@ -1100,6 +1113,7 @@ foreach ($ev in $discoveredEvents) {
     if ($ev.PSObject.Properties.Name -contains 'detail' -and $ev.detail) {
         $obj.description = New-EventDescription $obj $ev.detail $jpDowNames
     }
+    if ($ev.PSObject.Properties.Name -contains 'time' -and $ev.time) { $obj | Add-Member -NotePropertyName time -NotePropertyValue $ev.time }
     $newEventObjects += $obj
     $nextId++
 }

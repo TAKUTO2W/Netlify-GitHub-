@@ -302,6 +302,25 @@
     </div>
   </div>
 
+  <!-- 世界ページのお知らせ（いつも出す） -->
+  <a class="world-notice" href="world/">
+    <i class="ti ti-world"></i>
+    <span><b>世界のイベントも掲載を始めました</b><small>海外のカーショーやミーティングを日付順に見られます</small></span>
+    <i class="ti ti-chevron-right"></i>
+  </a>
+
+  <!-- サイト内検索（年や月に関係なく全部から探す） -->
+  <form class="site-search" id="site-search" role="search">
+    <i class="ti ti-search"></i>
+    <input type="search" id="search-input" placeholder="イベント名・場所・車の種類で探す" aria-label="イベントを検索" autocomplete="off" enterkeyhint="search">
+    <button type="button" class="site-search-clear" id="search-clear" aria-label="検索を消す" hidden><i class="ti ti-x"></i></button>
+    <button type="submit" class="site-search-go">検索</button>
+  </form>
+
+  <nav class="quick-links" aria-label="よく使うページ">
+    <a href="today/">今日のイベント</a><a href="weekend/">今週末のイベント</a><a href="area/">都道府県から探す</a>
+  </nav>
+
   <!-- 今月 QUICK SECTION -->
   <div class="section" style="padding-bottom:0" id="quick-section">
     <div class="quick-box" id="month-box">
@@ -354,13 +373,6 @@
           <select class="filter-select" id="pref-select">
             <option value="すべて">すべての都道府県</option>
           </select>
-        </div>
-        <div class="filter-group">
-          <div class="filter-label">検索</div>
-          <div class="search-wrap">
-            <i class="ti ti-search search-icon"></i>
-            <input type="text" class="search-input" id="search-input" placeholder="イベント名・会場で検索">
-          </div>
         </div>
       </div>
       <div class="filter-chips">
@@ -528,6 +540,7 @@
         <div class="modal-info-item">
           <div class="modal-info-label"><i class="ti ti-building" style="margin-right:4px"></i>会場</div>
           <div class="modal-info-value" id="modal-venue"></div>
+          <div id="modal-place"></div>
         </div>
         <div class="modal-info-item">
           <div class="modal-info-label"><i class="ti ti-tag" style="margin-right:4px"></i>カテゴリ</div>
@@ -538,6 +551,7 @@
           <div class="modal-info-value" id="modal-region"></div>
         </div>
       </div>
+      <dl class="modal-info" id="modal-info"></dl>
       <p class="modal-desc" id="modal-desc"></p>
       <!-- シェア & カレンダー -->
       <div class="modal-actions">
@@ -579,6 +593,7 @@
 <script src="data/new-events.js"></script>
 <script src="data/new-blog-posts.js"></script>
 <script src="data/updates.js"></script>
+<script src="data/venue-address.js"></script>
 <script src="js/events-data.js"></script>
 <script src="js/app.js"></script>
 

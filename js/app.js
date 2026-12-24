@@ -4,6 +4,17 @@ if (window.NEW_EVENTS && NEW_EVENTS.length > 0) {
   const existingIds = new Set(EVENTS_DATA.map(e => e.id));
   NEW_EVENTS.forEach(e => { if (!existingIds.has(e.id)) EVENTS_DATA.push(e); });
 }
+// 名前の後ろの「｜2027年1月2日(土) 愛知県 …」を落とし、中止は頭に【中止】と付けて同名の予定を消す（gen-pages.ps1 と同じ決まり）
+{
+  EVENTS_DATA.forEach(e => {
+    e.name = e.name.replace(/｜20\d\d年\s*\d+月.*$/, '').trim();
+    e.name = e.name.replace(/^(.+?)\s+(諸事情により)?中止$/, '【中止】$1');
+  });
+  const key = e => [e.date, e.prefecture, e.name].join('|');
+  const cancelled = new Set(EVENTS_DATA.filter(e => e.name.startsWith('【中止】')).map(e => key({ ...e, name: e.name.slice(4) })));
+  const keep = EVENTS_DATA.filter(e => !cancelled.has(key(e)) && !/システムメンテナンス/.test(e.name));
+  EVENTS_DATA.splice(0, EVENTS_DATA.length, ...keep);
+}
 
 // ===== STATE =====
 const _now = new Date();
@@ -64,17 +75,32 @@ function updateFavBadge() {
 // 「徳島県（3）」と出ているのに選ぶと0件、という嘘の数字になる（月フィルタで消えるため）。
 function matchesFilters(e, skipPrefecture) {
   const d = new Date(e.date);
-  if (state.view !== 'favorites' && d.getFullYear() !== state.year) return false;
+  // 検索中は年と月の条件を外し、2021年からの全部を探す
+  if (!state.search && state.view !== 'favorites' && d.getFullYear() !== state.year) return false;
   if (state.view === 'favorites' && !isFavorite(e.id)) return false;
-  if (state.month !== 'all' && d.getMonth() + 1 !== state.month) return false;
+  if (!state.search && state.month !== 'all' && d.getMonth() + 1 !== state.month) return false;
   if (state.region !== 'すべて' && e.region !== state.region) return false;
   if (!skipPrefecture && state.prefecture !== 'すべて' && e.prefecture !== state.prefecture) return false;
   if (state.category !== 'すべて' && e.category !== state.category) return false;
   if (state.search) {
-    const q = state.search.toLowerCase();
-    if (!e.name.toLowerCase().includes(q) && !e.prefecture.toLowerCase().includes(q) && !e.venue.toLowerCase().includes(q)) return false;
+    // 「埼玉 旧車」のように空白で区切った言葉は、全部入っている物だけ出す
+    const text = searchText(e);
+    if (!searchNorm(state.search).split(/\s+/).every(w => text.includes(w))) return false;
   }
   return true;
+}
+
+// 全角・半角、大文字・小文字、カタカナ・ひらがなの違いをそろえる
+function searchNorm(s) {
+  return s.normalize('NFKC').toLowerCase().trim().replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+}
+const searchCache = new Map();
+function searchText(e) {
+  if (!searchCache.has(e.id)) {
+    const [y, m, d] = e.date.split('-').map(Number);
+    searchCache.set(e.id, searchNorm([e.name, e.prefecture, e.region, e.venue, getAddress(e), e.category, e.category === 'クラシックカー' ? '旧車' : '', e.description, `${y}年${m}月${d}日`].join(' ')));
+  }
+  return searchCache.get(e.id);
 }
 
 // 今日（日本の日付）より前に終わったイベントか
@@ -95,7 +121,9 @@ function getFilteredEvents() {
 
 function formatDate(d) {
   const dt = new Date(d);
-  return `${dt.getMonth() + 1}月${dt.getDate()}日${formatWeekday(dt)}`;
+  // 検索結果はいろいろな年が混ざるので年も出す
+  const year = state.search ? `${dt.getFullYear()}年` : '';
+  return `${year}${dt.getMonth() + 1}月${dt.getDate()}日${formatWeekday(dt)}`;
 }
 function formatWeekday(dt) {
   return `（${'日月火水木金土'[dt.getDay()]}）`;
@@ -106,6 +134,37 @@ function formatDateRange(start, end) {
   if (s.getFullYear() === e.getFullYear() && s.getMonth() === e.getMonth()) return `${formatDate(start)}〜${e.getDate()}日${formatWeekday(e)}`;
   return `${formatDate(start)}〜${formatDate(end)}`;
 }
+// ===== 住所・マップ・時間 =====
+const NO_VENUE = /未定|未発表|某所|投稿者に|^開催場所$|集合|主催者の発表|開催予定|DMで/;
+// data/venue-address.js の見出しと同じ形にそろえる（gen-pages.ps1 の Get-VenueKey と同じ決まり）
+function venueKey(e) {
+  let v = (e.venue || '').normalize('NFKC');
+  if (v.startsWith(e.prefecture)) v = v.slice(e.prefecture.length);
+  return v.replace(/\s/g, '');
+}
+function getAddress(e) {
+  const hit = (window.VENUE_ADDRESS || {})[venueKey(e)];
+  return hit && hit.p.includes(e.prefecture) ? hit.a : '';
+}
+function getMapUrl(e) {
+  const address = getAddress(e);
+  if (!address && (!e.venue || NO_VENUE.test(e.venue))) return '';
+  let venue = e.venue;
+  if (venue.startsWith(e.prefecture)) venue = venue.slice(e.prefecture.length).trim();
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${venue} ${address || e.prefecture}`);
+}
+// 説明文に開催時間がはっきり書いてあるときだけ返す。日ごとに違うもの・搬入時間などは出さない
+function getTime(e) {
+  if (e.time) return e.time;
+  const m = (e.description || '').match(/開催時間は(?:開催時間[：:])?(?:両日とも|3日間)?\s*(\d{1,2}:\d{2})\s*[〜～]\s*(\d{1,2}:\d{2})?/);
+  return m ? `${m[1]}〜${m[2] || ''}` : '';
+}
+function renderPlace(e) {
+  const address = getAddress(e), map = getMapUrl(e);
+  if (!address && !map) return '';
+  return `<div class="event-place">${address ? `<span class="event-address">${address}</span>` : ''}${map ? `<a class="map-btn" href="${map}" target="_blank" rel="noopener" onclick="event.stopPropagation()"><i class="ti ti-map-2"></i>マップ</a>` : ''}</div>`;
+}
+
 function getCatClass(cat) {
   const map = { 'レース': 'cat-race', 'カスタム・チューニング': 'cat-custom', 'モーターショー': 'cat-motor', 'クラシックカー': 'cat-classic', 'カーミーティング': 'cat-meeting', 'オフロード・SUV': 'cat-offroad' };
   return map[cat] || 'cat-meeting';
@@ -123,7 +182,7 @@ function buildGCalUrl(event) {
   endRaw.setDate(endRaw.getDate() + 1);
   const end = endRaw.toISOString().slice(0, 10).replace(/-/g, '');
   const text = encodeURIComponent(event.name);
-  const loc = encodeURIComponent(`${event.prefecture} ${event.venue}`);
+  const loc = encodeURIComponent(`${event.venue} ${getAddress(event) || event.prefecture}`);
   const details = encodeURIComponent(event.description + (event.url ? '\n' + event.url : ''));
   return `https://www.google.com/calendar/render?action=TEMPLATE&text=${text}&dates=${start}/${end}&location=${loc}&details=${details}`;
 }
@@ -149,6 +208,11 @@ function openModal(event) {
   const m = document.getElementById('modal');
   document.getElementById('modal-title').textContent = event.name;
   document.getElementById('modal-date').textContent = event.date === event.endDate ? formatDate(event.date) : `${formatDate(event.date)} 〜 ${formatDate(event.endDate)}`;
+  const time = getTime(event);
+  if (time) document.getElementById('modal-date').textContent += ` ${time}`;
+  document.getElementById('modal-place').innerHTML = renderPlace(event);
+  document.getElementById('modal-info').innerHTML = [['開催時間', event.hours], ['料金', event.fee], ['駐車場', event.parking], ['行き方', event.access], ['雨の日', event.rain], ['ご注意', event.note]]
+    .filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   document.getElementById('modal-pref').textContent = event.prefecture;
   document.getElementById('modal-venue').textContent = event.venue;
   document.getElementById('modal-cat').textContent = event.category;
@@ -171,12 +235,12 @@ function openModal(event) {
     favBtn.dataset.favId = event.id;
     const fav = isFavorite(event.id);
     favBtn.classList.toggle('active', fav);
-    favBtn.innerHTML = fav ? '<i class="ti ti-heart-filled"></i> お気に入り済み' : '<i class="ti ti-heart"></i> お気に入り';
+    favBtn.innerHTML = fav ? '<i class="ti ti-heart-filled"></i>' : '<i class="ti ti-heart"></i>';
     favBtn.onclick = () => {
       toggleFavorite(event.id);
       const nowFav = isFavorite(event.id);
       favBtn.classList.toggle('active', nowFav);
-      favBtn.innerHTML = nowFav ? '<i class="ti ti-heart-filled"></i> お気に入り済み' : '<i class="ti ti-heart"></i> お気に入り';
+      favBtn.innerHTML = nowFav ? '<i class="ti ti-heart-filled"></i>' : '<i class="ti ti-heart"></i>';
     };
   }
 
@@ -211,10 +275,11 @@ function renderEventCard(e) {
       <div class="event-desc">${e.description}</div>
       <div class="event-meta">
         <div class="event-meta-row"><i class="ti ti-map-pin event-meta-icon"></i>${e.prefecture} / ${e.venue}</div>
+        ${renderPlace(e)}
       </div>
     </div>
     <div class="event-actions">
-      <div class="event-date-range">${formatDateRange(e.date, e.endDate)}</div>
+      <div class="event-date-range">${formatDateRange(e.date, e.endDate)}${getTime(e) ? ` <span class="event-time">${getTime(e)}</span>` : ''}</div>
       ${e.url ? `<a href="${e.url}" target="_blank" class="event-link" onclick="event.stopPropagation()"><i class="ti ti-external-link"></i>イベント詳細</a>` : '<span class="event-link" style="opacity:0.3"><i class="ti ti-info-circle"></i>詳細なし</span>'}
     </div>
   </div>`;
@@ -227,10 +292,12 @@ function renderEventListItem(e) {
     <div class="event-list-date">
       <div class="event-list-day">${d.getMonth() + 1}月${d.getDate()}日</div>
       <div class="event-list-week">${formatWeekday(d)}</div>
+      ${getTime(e) ? `<div class="event-time">${getTime(e)}</div>` : ''}
     </div>
     <div class="event-list-body">
       <div class="event-list-name">${e.name}</div>
       <div class="event-list-meta"><i class="ti ti-map-pin" style="font-size:11px;margin-right:4px"></i>${e.prefecture} ${e.venue}</div>
+      ${renderPlace(e)}
     </div>
     <div class="event-list-cat"><span class="event-cat ${getCatClass(e.category)}">${e.category}</span></div>
     <button class="event-fav-btn${fav ? ' active' : ''}" data-fav-id="${e.id}" onclick="event.stopPropagation();toggleFavorite(${e.id})" style="margin-left:8px">${fav ? '<i class="ti ti-heart-filled"></i>' : '<i class="ti ti-heart"></i>'}</button>
@@ -439,7 +506,7 @@ function renderMain() {
   // Update section title
   const titles = { list: 'イベント一覧', calendar: 'カレンダー', map: 'エリアマップ', favorites: 'お気に入り' };
   const titleEl = document.getElementById('section-title');
-  if (titleEl) titleEl.textContent = titles[state.view] || 'イベント一覧';
+  if (titleEl) titleEl.textContent = state.search && state.view === 'list' ? `「${state.search}」の検索結果` : titles[state.view] || 'イベント一覧';
 }
 
 // ===== UPCOMING TICKER =====
@@ -619,8 +686,22 @@ document.getElementById('pref-select').addEventListener('change', e => {
 });
 
 document.getElementById('search-input').addEventListener('input', e => {
-  state.search = e.target.value;
-  renderMain();
+  state.search = e.target.value.trim();
+  document.getElementById('search-clear').hidden = !e.target.value;
+  // カレンダーやマップを見ているときも、検索したら一覧に切り替える
+  if (state.search && state.view !== 'list') document.querySelector('.nav-tab[data-view="list"]').click();
+  else renderMain();
+});
+document.getElementById('site-search').addEventListener('submit', e => {
+  e.preventDefault();
+  document.getElementById('search-input').blur();
+  document.getElementById('section-title').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+document.getElementById('search-clear').addEventListener('click', () => {
+  const box = document.getElementById('search-input');
+  box.value = '';
+  box.dispatchEvent(new Event('input'));
+  box.focus();
 });
 
 document.querySelectorAll('.view-btn').forEach(btn => {
