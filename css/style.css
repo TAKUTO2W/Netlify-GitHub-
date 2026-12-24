@@ -467,7 +467,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   font-weight: 700;
   color: var(--text-muted);
 }
-.event-card.ended, .event-card-list.ended { opacity: 0.55; }
+.mixed .ended { opacity: 0.55; }
 
 /* ページ送り */
 .pager { margin-top: 28px; text-align: center; }

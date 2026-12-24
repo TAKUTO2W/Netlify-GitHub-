@@ -249,7 +249,7 @@ function renderListView(events) {
   const mixed = !isEnded(events[0]) && isEnded(events[events.length - 1]);
   const endedAt = mixed ? shown.findIndex(isEnded) : -1;
   const html = shown.map((e, i) => (i === endedAt ? '<div class="ended-heading">終了したイベント</div>' : '') + render(e)).join('');
-  const list = `<div class="${state.listMode === 'grid' ? 'events-grid' : 'events-list'}">${html}</div>`;
+  const list = `<div class="${state.listMode === 'grid' ? 'events-grid' : 'events-list'}${mixed ? ' mixed' : ''}">${html}</div>`;
   return list + renderPager(pages, events.length, from, shown.length);
 }
 
