@@ -22,6 +22,15 @@ $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 # ブログ自動生成 + はてなブログ投稿
 & "$scriptDir\gen-blog.ps1"
 
+# 記事に関連する自社の楽天商品を用意する（1日60語ずつ、約3分。失敗しても前の結果で続ける）
+$itemsTool = "C:\claude\car-po-tarusaito auto-burog"
+if (Test-Path "$itemsTool\src\carjamItems.ts") {
+    $siteRoot = $PROJECT_ROOT
+    Push-Location $itemsTool
+    cmd /c "npx ts-node src/carjamItems.ts ""$siteRoot"" 60 2>nul" | ForEach-Object { Write-Log "article-items: $_" }
+    Pop-Location
+}
+
 # イベント・記事の個別ページと sitemap.xml を生成（SEO用）
 & "$scriptDir\gen-pages.ps1"
 
@@ -46,7 +55,7 @@ try {
     Set-Location $PROJECT_ROOT
     $git = "C:\Program Files\Git\cmd\git.exe"
     # area / month は gen-pages.ps1 が作る都道府県別・月別の一覧ページ（2026-09-14 追加）
-    & $git add -A data/new-events.js data/new-blog-posts.js data/updates.js data/known-event-urls.json events articles area month today weekend sitemap.xml
+    & $git add -A data/new-events.js data/new-blog-posts.js data/updates.js data/known-event-urls.json data/article-items data/item-keywords.json events articles area month today weekend sitemap.xml
     $today = Get-Date -Format "yyyy-MM-dd"
     & $git commit -m "auto update: $today"
     & $git push

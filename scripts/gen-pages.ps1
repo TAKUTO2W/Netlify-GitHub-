@@ -219,13 +219,6 @@ $pageTemplate = @'
     .links a { font-size: 13px; text-decoration: none; padding: 6px 12px; border: 1px solid #333; border-radius: 16px; color: #c9c9cf; }
     .links a:hover { border-color: #e8001d; color: #fff; }
     .links .n { color: #777; margin-left: 4px; }
-    .shops { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 14px; }
-    .shops a { display: flex; flex-direction: column; gap: 6px; padding: 16px; background: #141416; border: 1px solid #2a2a2e; border-radius: 10px; color: #ddd; text-decoration: none; }
-    .shops a:hover { border-color: #e8001d; }
-    .shops b { color: #fff; font-size: 15px; }
-    .shops span { font-size: 13px; line-height: 1.6; flex: 1; }
-    .shops em { font-style: normal; font-size: 13px; font-weight: 700; color: #ff4d5e; }
-    .shops-note { font-size: 12px; color: #999; margin: 8px 0 20px; }
     h2.sub-region { font-size: 13px; color: #888; margin: 14px 0 6px; }
     .related { margin-top: 28px; padding-top: 18px; border-top: 1px solid #222; font-size: 14px; }
     footer { border-top: 1px solid #222; padding: 24px 20px; text-align: center; font-size: 12px; color: #666; }
@@ -611,7 +604,8 @@ Write-Log "gen-pages: 一覧ページ $($hubUrls.Count) 枚（都道府県 $($pr
 # ---------------------------------------------------
 # 記事の一番下のお店紹介。/go/ を通すと、記事から何回押されたかが GA4 に残る
 $SHOPS_HTML = @'
-<div class="content"><h2 class="sec">パーツを探すなら</h2></div>
+<div class="xbox"><h2>パーツを探すなら</h2>
+<p class="xnote">CARJAMを運営する株式会社USDMのお店です。</p>
 <div class="shops">
   <a href="/go/usdm/?utm_source=carjam&amp;utm_medium=article" target="_blank" rel="noopener">
     <b>Us Custom Parts Shop USDM</b><span>海外パーツ専門の楽天市場店。レビュー4.93、全国送料無料、PL保険あり。</span><em>楽天市場で見る</em>
@@ -619,10 +613,52 @@ $SHOPS_HTML = @'
   <a href="/go/souko/?utm_source=carjam&amp;utm_medium=article" target="_blank" rel="noopener">
     <b>カスタムパーツ WORLD倉庫</b><span>輸入の実績は10年以上。お店に無い商品もお探しします。</span><em>楽天市場で見る</em>
   </a>
-</div>
-<p class="shops-note">CARJAMを運営する株式会社USDMのお店です。</p>
+</div></div>
 
 '@
+
+# 近日開催のイベント（3週間以内・同じ名前は1件）。はてなブログの記事の下と同じ選び方
+$soonLimit = (Get-Date).AddDays(21).ToString("yyyy-MM-dd")
+$soonSeen = @{}
+$soon = @($upcoming | Where-Object { $_.date -le $soonLimit -and $_.name -notmatch '中止' -and -not $soonSeen.ContainsKey([string]$_.name) -and ($soonSeen[[string]$_.name] = 1) })
+
+function Article-EventsHtml($tags) {
+    # 記事のタグが名前か種類に入っている物を先に、残りは地域が偏らないように拾う
+    $picked = New-Object System.Collections.ArrayList
+    $areas = @{}
+    foreach ($e in $soon) {
+        if ($picked.Count -ge 4) { break }
+        if (@($tags | Where-Object { $_.Length -ge 2 -and "$($e.name) $($e.category)".Contains($_) }).Count) { [void]$picked.Add($e); $areas[[string]$e.region] = 1 }
+    }
+    foreach ($e in $soon) {
+        if ($picked.Count -ge 4) { break }
+        if (-not $areas.ContainsKey([string]$e.region)) { [void]$picked.Add($e); $areas[[string]$e.region] = 1 }
+    }
+    foreach ($e in $soon) {
+        if ($picked.Count -ge 4) { break }
+        if (-not $picked.Contains($e)) { [void]$picked.Add($e) }
+    }
+    if (-not $picked.Count) { return "" }
+    $rows = ($picked | Sort-Object date | ForEach-Object {
+        "<a href=""/events/$($_.id).html"">$(Esc-Html $_.name)<small>$(Format-DateDow $_.date)・$(Esc-Html $_.prefecture)</small></a>" }) -join "`n"
+    return "<div class=""xbox xev""><h2>近日開催の全国カーイベント</h2>`n$rows`n<a class=""xmore"" href=""/"">全国のイベントを探す</a></div>`n"
+}
+
+# 記事に関連する商品（data\article-items\記事ID.json。はてな側の carjamItems.ts が毎朝用意する）
+function Article-ItemsHtml($id) {
+    $f = "$PROJECT_ROOT\data\article-items\$id.json"
+    if (-not (Test-Path $f)) { return "" }
+    $list = [IO.File]::ReadAllText($f, [Text.Encoding]::UTF8) | ConvertFrom-Json
+    $cards = foreach ($i in $list) {
+        $n = [string]$i.name
+        if ($n.Length -gt 60) { $n = $n.Substring(0, 60) + "…" }
+        $n = Esc-Html $n
+        $href = "/go/item/?u=$([Uri]::EscapeDataString($i.url))&amp;utm_source=carjam&amp;utm_medium=article&amp;utm_campaign=item_link&amp;utm_content=$id"
+        "<a class=""xitem"" href=""$href"" target=""_blank"" rel=""noopener""><img src=""$(Esc-Html $i.image)"" alt="""" width=""96"" height=""96"" loading=""lazy""><span>$n<b>$('{0:N0}' -f [int]$i.price)円</b><small>$(Esc-Html $i.shop)（楽天市場）</small></span></a>"
+    }
+    if (-not $cards) { return "" }
+    return "<div class=""xbox""><h2>この記事に関連する商品</h2>`n<p class=""xnote"">株式会社USDMが運営する楽天市場店の商品です。価格や在庫は変わることがあります。</p>`n$($cards -join "`n")</div>`n"
+}
 $articleUrls = @()
 foreach ($p in $posts) {
     if (-not $p.title) { continue }
@@ -655,7 +691,8 @@ foreach ($p in $posts) {
         "<div class=""meta""><div><dt>公開日</dt><dd>$dateJp</dd></div></div>`n" +
         "<div class=""content"">$contentHtml</div>`n" +
         "<div class=""tags"">$(($p.tags | ForEach-Object { "#" + (Esc-Html $_) }) -join " ")</div>`n" +
-        $SHOPS_HTML +
+        "<div class=""extra""><link rel=""stylesheet"" href=""/css/article-extra.css"">`n" +
+        (Article-EventsHtml $p.tags) + (Article-ItemsHtml $p.id) + $SHOPS_HTML + "</div>" +
         "<a class=""btn ghost"" href=""../blog.html"">ブログ一覧へ戻る</a>"
 
     New-Page $title $descText $canonical $jsonLd $body "$PROJECT_ROOT\articles\$($p.id).html"

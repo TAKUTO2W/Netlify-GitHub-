@@ -169,6 +169,7 @@
         <div style="font-size:11px;color:var(--text-dim);margin-bottom:8px">タグ:</div>
         <div id="article-tags" style="display:flex;gap:6px;flex-wrap:wrap"></div>
       </div>
+      <div id="article-extra"></div>
       <div class="article-share">
         <span class="share-label">シェア:</span>
         <button class="share-x" id="article-share-x"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.737-8.849L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> Xでシェア</button>
@@ -267,6 +268,14 @@ function openArticle(id) {
   contentEl.classList.toggle('html-mode', isHtml);
   if (isHtml) { contentEl.innerHTML = p.content; } else { contentEl.textContent = p.content; }
   document.getElementById('article-tags').innerHTML = p.tags.map(t => `<span class="blog-tag">#${t}</span>`).join('');
+  // 記事ページの下にある「イベント・関連商品・お店」をそのまま借りて出す
+  const extra = document.getElementById('article-extra');
+  extra.innerHTML = '';
+  extra.dataset.id = id;
+  fetch(`/articles/${id}.html`).then(r => r.ok ? r.text() : '').then(t => {
+    const el = new DOMParser().parseFromString(t, 'text/html').querySelector('.extra');
+    if (el && extra.dataset.id === String(id)) extra.replaceChildren(el);
+  }).catch(() => {});
   const url = encodeURIComponent(location.href);
   const text = encodeURIComponent(p.title + ' | CARJAM');
   document.getElementById('article-share-x').onclick = () => window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`);

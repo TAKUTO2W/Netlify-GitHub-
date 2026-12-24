@@ -1,0 +1,23 @@
+/* 記事の下の「近日開催のイベント・関連する商品・お店」。記事ページと blog.html の両方で使う */
+.extra { margin-top: 32px; color: #ddd; font-size: 14px; line-height: 1.6; }
+.extra h2 { font-size: 17px; font-weight: 700; color: #fff; margin: 0 0 4px; padding: 0; border: 0; }
+.extra .xbox { background: #141416; border: 1px solid #2a2a2e; border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+.extra .xnote { font-size: 12px; color: #999; margin: 0 0 6px; }
+.extra a { color: #fff; text-decoration: none; }
+.extra a:hover { color: #ff4d5e; }
+.extra .xev a { display: block; padding: 10px 0; border-top: 1px solid #2a2a2e; font-weight: 600; }
+.extra .xev a:first-of-type { margin-top: 8px; }
+.extra .xev small { display: block; font-size: 13px; font-weight: 400; color: #aaa; }
+.extra .xev .xmore { color: #ff4d5e; font-weight: 700; padding-bottom: 0; }
+.extra .xitem { display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-top: 1px solid #2a2a2e; }
+.extra .xitem:last-child { padding-bottom: 0; }
+.extra .xitem img { width: 96px; height: 96px; object-fit: contain; background: #fff; border-radius: 6px; flex: none; }
+.extra .xitem span { min-width: 0; overflow-wrap: anywhere; }
+.extra .xitem b { display: block; color: #ff4d5e; font-size: 16px; margin-top: 4px; }
+.extra .xitem small { font-size: 12px; color: #999; }
+.extra .shops { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 12px; }
+.extra .shops a { display: flex; flex-direction: column; gap: 6px; padding: 14px; border: 1px solid #2a2a2e; border-radius: 8px; color: #ddd; }
+.extra .shops a:hover { border-color: #e8001d; }
+.extra .shops b { color: #fff; font-size: 15px; }
+.extra .shops span { font-size: 13px; flex: 1; }
+.extra .shops em { font-style: normal; font-size: 13px; font-weight: 700; color: #ff4d5e; }
