@@ -4,10 +4,10 @@
   const pad = n => String(n).padStart(2, '0');
   const n = new Date(), today = `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`;
   const every = (window.WORLD_EVENTS || []).slice().sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
-  const years = [...new Set(every.map(e => e.date.slice(0, 4)))].sort().reverse();
+  const years = [...new Set(every.map(e => e.endDate.slice(0, 4)))].sort().reverse();
   // はじめは、これから開催の分がいちばん近い年を出す
   const next = every.find(e => e.endDate >= today) || every[every.length - 1];
-  let page = 1, year = next ? next.date.slice(0, 4) : '', all = [];
+  let page = 1, year = next ? next.endDate.slice(0, 4) : '', all = [];
   const st = { region: '', country: '', month: '', cat: '', q: '' };
   const $ = id => document.getElementById(id);
 
@@ -50,7 +50,7 @@
   function draw(keepPage) {
     if (keepPage !== true) page = 1;
     // これからの分を先に、終わった分は後ろに新しい順（終わった年は日付順のまま）
-    const y = every.filter(e => e.date.startsWith(year)), coming = y.filter(e => e.endDate >= today);
+    const y = every.filter(e => e.endDate.startsWith(year)), coming = y.filter(e => e.endDate >= today);
     all = coming.length ? coming.concat(y.filter(e => e.endDate < today).reverse()) : y;
     $('years').innerHTML = years.map(v => `<button class="year-tab${v === year ? ' active' : ''}">${v}</button>`).join('');
     $('years').querySelectorAll('button').forEach(b => b.onclick = () => { year = b.textContent; st.month = ''; st.country = ''; draw(); });

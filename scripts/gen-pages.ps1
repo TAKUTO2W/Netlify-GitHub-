@@ -440,7 +440,7 @@ foreach ($p in $posts) {
 # sitemap.xml
 # ---------------------------------------------------
 $today = Get-Date -Format "yyyy-MM-dd"
-$staticUrls = @("$SITE_URL/", "$SITE_URL/blog.html", "$SITE_URL/submit.html", "$SITE_URL/sponsor.html", "$SITE_URL/contact.html", "$SITE_URL/privacy.html")
+$staticUrls = @("$SITE_URL/", "$SITE_URL/blog.html", "$SITE_URL/world/", "$SITE_URL/submit.html", "$SITE_URL/sponsor.html", "$SITE_URL/contact.html", "$SITE_URL/privacy.html")
 
 $sb = New-Object System.Text.StringBuilder
 [void]$sb.AppendLine('<?xml version="1.0" encoding="UTF-8"?>')
