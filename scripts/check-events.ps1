@@ -1070,7 +1070,12 @@ if ($existingNewEvents.Count -gt 0) {
 $today = (Get-Date).Date
 $jpDowNames = @("日","月","火","水","木","金","土")
 $newEventObjects = @()
+# 全角の数字で書かれた日付（みんカラに多い）を半角にそろえる。全角のままだと一覧に出ない
+function ConvertTo-HalfDigits([string]$s) {
+    return [regex]::Replace($s, '[０-９]', { param($m) [string][char]([int][char]$m.Value - 0xFEE0) })
+}
 foreach ($ev in $discoveredEvents) {
+    $ev.date = ConvertTo-HalfDigits $ev.date
     # ④ 過去イベントを除外（今日より前の日付はスキップ）
     try { if ([datetime]$ev.date -lt $today) { continue } } catch {}
     $region = if ($REGION_MAP.ContainsKey($ev.prefecture)) { $REGION_MAP[$ev.prefecture] } else { "その他" }

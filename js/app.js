@@ -77,9 +77,20 @@ function matchesFilters(e, skipPrefecture) {
   return true;
 }
 
+// 今日（日本の日付）より前に終わったイベントか
+function isEnded(e) {
+  const n = new Date();
+  const today = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+  return (e.endDate || e.date) < today;
+}
+
+// これから開催の分を日付順に先に出し、終わった分は後ろに新しい順で並べる
 function getFilteredEvents() {
-  return EVENTS_DATA.filter(e => matchesFilters(e, false))
+  const all = EVENTS_DATA.filter(e => matchesFilters(e, false))
     .sort((a, b) => new Date(a.date) - new Date(b.date));
+  const coming = all.filter(e => !isEnded(e));
+  if (!coming.length) return all;
+  return coming.concat(all.filter(isEnded).reverse());
 }
 
 function formatDate(d) {
@@ -189,7 +200,7 @@ document.getElementById('modal-close').addEventListener('click', () => document.
 // ===== RENDER CARD =====
 function renderEventCard(e) {
   const fav = isFavorite(e.id);
-  return `<div class="event-card${e.featured ? ' featured' : ''}" onclick="openModal(EVENTS_DATA.find(x=>x.id===${e.id}))">
+  return `<div class="event-card${e.featured ? ' featured' : ''}${isEnded(e) ? ' ended' : ''}" onclick="openModal(EVENTS_DATA.find(x=>x.id===${e.id}))">
     <div class="event-card-body">
       <div class="event-card-top">
         <span class="event-cat ${getCatClass(e.category)}">${e.category}</span>
@@ -212,7 +223,7 @@ function renderEventCard(e) {
 function renderEventListItem(e) {
   const d = new Date(e.date);
   const fav = isFavorite(e.id);
-  return `<div class="event-card-list${e.featured ? ' featured' : ''}" onclick="openModal(EVENTS_DATA.find(x=>x.id===${e.id}))">
+  return `<div class="event-card-list${e.featured ? ' featured' : ''}${isEnded(e) ? ' ended' : ''}" onclick="openModal(EVENTS_DATA.find(x=>x.id===${e.id}))">
     <div class="event-list-date">
       <div class="event-list-day">${d.getMonth() + 1}月${d.getDate()}日</div>
       <div class="event-list-week">${formatWeekday(d)}</div>
@@ -233,9 +244,12 @@ function renderListView(events) {
   state.page = Math.min(Math.max(1, state.page), pages);
   const from = (state.page - 1) * PAGE_SIZE;
   const shown = events.slice(from, from + PAGE_SIZE);
-  const list = state.listMode === 'grid'
-    ? `<div class="events-grid">${shown.map(renderEventCard).join('')}</div>`
-    : `<div class="events-list">${shown.map(renderEventListItem).join('')}</div>`;
+  const render = state.listMode === 'grid' ? renderEventCard : renderEventListItem;
+  // これからの分と終わった分が混ざるときだけ、境目に見出しを入れる
+  const mixed = !isEnded(events[0]) && isEnded(events[events.length - 1]);
+  const endedAt = mixed ? shown.findIndex(isEnded) : -1;
+  const html = shown.map((e, i) => (i === endedAt ? '<div class="ended-heading">終了したイベント</div>' : '') + render(e)).join('');
+  const list = `<div class="${state.listMode === 'grid' ? 'events-grid' : 'events-list'}">${html}</div>`;
   return list + renderPager(pages, events.length, from, shown.length);
 }
 
@@ -518,9 +532,22 @@ document.querySelectorAll('.nav-tab[data-view]').forEach(btn => {
   });
 });
 
+// 年のボタンはデータにある年から作る（手で足すと年が変わるたびに抜けるため）
+(function () {
+  const box = document.querySelector('.year-tabs');
+  if (!box) return;
+  const years = [...new Set(EVENTS_DATA.map(e => new Date(e.date).getFullYear()))]
+    .filter(y => y >= 2000).concat(state.year);
+  box.innerHTML = [...new Set(years)].sort((a, b) => b - a)
+    .map(y => `<button class="year-tab" data-year="${y}">${y}</button>`).join('');
+})();
+
 document.querySelectorAll('.year-tab').forEach(btn => {
   btn.addEventListener('click', () => {
     state.year = parseInt(btn.dataset.year);
+    // 今年は今月、ほかの年は全期間を出す（12月のまま来年を押して0件になるのを防ぐ）
+    state.month = state.year === _now.getFullYear() ? _now.getMonth() + 1 : 'all';
+    document.querySelectorAll('.filter-chip[data-type="month"]').forEach(c => c.classList.toggle('active', c.dataset.val === String(state.month)));
     document.querySelectorAll('.year-tab').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     state.activeRegion = null;

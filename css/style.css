@@ -457,6 +457,18 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 }
 .event-link:hover { color: var(--red); }
 
+/* 終わったイベント */
+.ended-heading {
+  grid-column: 1 / -1;
+  margin-top: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.event-card.ended, .event-card-list.ended { opacity: 0.55; }
+
 /* ページ送り */
 .pager { margin-top: 28px; text-align: center; }
 .pager-info { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
@@ -1320,6 +1332,26 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   .quick-card { width: 140px; }
   .section { padding: 24px; }
   .nav-tabs { display: none; }
+  .nav { padding: 0 12px; gap: 8px; }
+  .nav-logo { gap: 8px; }
+  .nav-logo-text { font-size: 16px; letter-spacing: 1px; }
+  .nav-logo-sub { display: none; }
+  .nav-right { gap: 5px; }
+  .nav-usdm { font-size: 10px; padding: 6px; white-space: nowrap; }
+  .nav-usdm i { display: none; }
+  .year-tabs { flex-wrap: wrap; }
+  .year-tab { padding: 8px 14px; font-size: 14px; }
+  /* リスト表示：カテゴリを名前の下に置き、文字の幅を確保する */
+  .event-card-list {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 6px 14px;
+    padding: 14px;
+  }
+  .event-list-date { min-width: 74px; grid-row: 1 / span 2; }
+  .event-list-day { font-size: 16px; }
+  .event-list-cat { grid-column: 2; grid-row: 2; }
+  .event-card-list .event-fav-btn { grid-column: 3; grid-row: 1 / span 2; margin-left: 0 !important; }
   .events-grid { grid-template-columns: 1fr; }
   .calendar-grid { grid-template-columns: 1fr; }
   .footer-top { grid-template-columns: 1fr; padding: 32px 24px; }
@@ -1328,4 +1360,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   .line-banner-inner { flex-direction: column; align-items: flex-start; padding: 20px 24px; }
   .line-banner-right { width: 100%; }
   .line-add-btn { flex: 1; justify-content: center; }
+}
+@media (max-width: 350px) {
+  .nav-logo-text { display: none; }
 }
