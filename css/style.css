@@ -1364,3 +1364,11 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 @media (max-width: 350px) {
   .nav-logo-text { display: none; }
 }
+/* 日本｜世界 の切り替え */
+.site-switch { display: flex; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 20px; padding: 3px; flex-shrink: 0; }
+.site-switch a { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 6px 14px; border-radius: 16px; font-size: 13px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+.site-switch a:hover { color: var(--text); }
+.site-switch a.active { background: var(--red); color: #fff; }
+.site-switch-sp { display: none; }
+@media (min-width: 769px) and (max-width: 1450px) { .nav { gap: 14px; } .nav-tab { padding: 8px 9px; white-space: nowrap; font-size: 12px; } .nav-tab i { display: none; } .nav-usdm { white-space: nowrap; padding: 6px 9px; font-size: 11px; } .nav-right { gap: 6px; } }
+@media (max-width: 768px) { .nav .site-switch { display: none; } .site-switch-sp { display: flex; margin: 12px 16px; position: relative; z-index: 5; } .site-switch-sp a { flex: 1; padding: 9px; } }

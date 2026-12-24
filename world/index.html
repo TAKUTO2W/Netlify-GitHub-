@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-H1788PQ532"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-H1788PQ532');
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>世界のカーイベント日程一覧 | CARJAM WORLD</title>
+  <meta name="description" content="アメリカ・ヨーロッパ・アジアなど、海外のカーイベントの日程を日本語でまとめて紹介。カスタムカーショー、モーターショー、クラシックカー、レースまで。">
+  <link rel="canonical" href="https://carjam-usdm.netlify.app/world/">
+  <link rel="icon" type="image/svg+xml" href="../images/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CARJAM">
+  <meta property="og:title" content="世界のカーイベント日程一覧 | CARJAM WORLD">
+  <meta property="og:description" content="海外のカーイベントの日程を日本語でまとめて紹介。">
+  <meta property="og:image" content="https://carjam-usdm.netlify.app/images/og-image.png">
+  <meta property="og:url" content="https://carjam-usdm.netlify.app/world/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="world.css">
+</head>
+<body class="world">
+<nav class="nav">
+  <a class="nav-logo" href="../index.html">
+    <div class="nav-logo-mark">CJ</div>
+    <div>
+      <div class="nav-logo-text">CARJAM</div>
+      <div class="nav-logo-sub">World Car Events</div>
+    </div>
+  </a>
+  <div class="site-switch"><a href="../index.html"><i class="ti ti-map-pin"></i>日本</a><a href="./" class="active" aria-current="page"><i class="ti ti-world"></i>世界</a></div>
+  <div class="nav-right">
+    <a href="../blog.html" class="nav-usdm">ブログ</a>
+    <a href="https://usdm.co.jp/" target="_blank" class="nav-usdm">USDM公式</a>
+  </div>
+</nav>
+
+<main class="main">
+  <div class="site-switch site-switch-sp"><a href="../index.html"><i class="ti ti-map-pin"></i>日本</a><a href="./" class="active"><i class="ti ti-world"></i>世界</a></div>
+
+  <section class="w-hero">
+    <h1>世界のカーイベント</h1>
+    <p>海外で開かれるカスタムカーショー、モーターショー、クラシックカー、レースの日程を日本語でまとめています。</p>
+    <div class="w-map" id="map"></div>
+    <div class="w-regions" id="regions"></div>
+  </section>
+
+  <div class="section">
+    <div class="year-tabs" id="years" style="flex-wrap:wrap"></div>
+    <div class="w-filters">
+      <select class="filter-select" id="f-country" aria-label="国"></select>
+      <select class="filter-select" id="f-month" aria-label="月"></select>
+      <select class="filter-select" id="f-cat" aria-label="ジャンル"></select>
+      <input type="text" class="search-input" id="f-q" placeholder="イベント名・都市で検索" aria-label="検索">
+    </div>
+    <div class="section-header">
+      <div class="section-title" id="title">すべての地域</div>
+      <div class="section-line"></div>
+      <div class="section-count" id="count"></div>
+    </div>
+    <div id="list"></div>
+    <p class="w-note">日付は現地の日付です。変更や中止になることがあるので、行く前に必ず公式サイトで確かめてください。「業界向け」は、一般の人が入れないことがあります。</p>
+  </div>
+</main>
+
+<footer class="w-footer">
+  <div><a href="https://www.rakuten.co.jp/usdm/" target="_blank" rel="noopener">USDMパーツのお店（楽天）</a>　<a href="../index.html">日本のイベント</a>　<a href="../contact.html">お問い合わせ</a>　<a href="../privacy.html">プライバシーポリシー</a></div>
+  <div>© CARJAM by 株式会社USDM</div>
+</footer>
+<script src="../data/world-events.js"></script>
+<script src="world.js"></script>
+</body>
+</html>

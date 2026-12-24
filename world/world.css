@@ -1,0 +1,32 @@
+/* 世界ページ：日本（赤）と見分けがつくよう青にする */
+body.world { --red: #2f8cff; --red-dark: #1668cc; --red-glow: rgba(47,140,255,0.15); --border-red: rgba(47,140,255,0.4); }
+body.world .event-card:hover { border-color: rgba(47,140,255,0.4); }
+.w-hero { padding: 40px 48px 8px; max-width: 1200px; margin: 0 auto; text-align: center; }
+.w-hero h1 { font-size: 36px; font-weight: 900; color: #fff; line-height: 1.3; }
+.w-hero p { color: var(--text-muted); margin-top: 8px; }
+.w-map { max-width: 860px; margin: 20px auto 8px; }
+.w-map svg { width: 100%; height: auto; display: block; }
+.w-map path { fill: #232a35; stroke: #3a4658; stroke-width: 1; cursor: pointer; transition: fill var(--transition); stroke-linejoin: round; }
+.w-map g:hover path { fill: #2d4d7a; }
+.w-map g.active path { fill: var(--red); }
+.w-map circle { fill: #fff; pointer-events: none; }
+.w-map text { font-size: 15px; font-weight: 800; fill: #0b1220; text-anchor: middle; pointer-events: none; }
+.w-regions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.w-regions button { padding: 9px 16px; border: 1px solid var(--border); border-radius: 20px; color: var(--text); font-size: 13px; font-weight: 700; }
+.w-regions button.active { background: var(--red); border-color: var(--red); color: #fff; }
+.w-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+.w-filters .search-input { flex: 1; min-width: 200px; padding-left: 14px; }
+.w-place { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--text); }
+.w-place .fi { width: 26px; height: 19px; border-radius: 3px; flex-shrink: 0; }
+.w-ja { font-size: 12px; color: var(--text-muted); margin: -4px 0 8px; }
+.w-access { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; border: 1px solid var(--border); color: var(--text-muted); white-space: nowrap; }
+.w-access.ok { color: #4ade80; border-color: rgba(74,222,128,.35); }
+.w-access.trade { color: #facc15; border-color: rgba(250,204,21,.35); }
+.world .event-card { cursor: default; display: flex; flex-direction: column; }
+.world .event-card-body { flex: 1; }
+.world .event-desc { -webkit-line-clamp: 4; }
+.w-monthhead { grid-column: 1 / -1; font-size: 20px; font-weight: 800; color: #fff; margin-top: 16px; }
+.w-note { margin-top: 28px; font-size: 12px; color: var(--text-muted); }
+.w-footer { border-top: 1px solid var(--border); padding: 28px 24px; text-align: center; font-size: 12px; color: var(--text-muted); line-height: 2.2; }
+.w-footer a:hover { color: var(--red); }
+@media (max-width: 768px) { .w-hero { padding: 20px 16px 0; } .w-hero h1 { font-size: 26px; } .w-map text { font-size: 26px; } .w-filters .filter-select { flex: 1 1 40%; } }
