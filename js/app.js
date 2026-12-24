@@ -162,7 +162,7 @@ function getTime(e) {
 function renderPlace(e) {
   const address = getAddress(e), map = getMapUrl(e);
   if (!address && !map) return '';
-  return `<div class="event-place">${address ? `<span class="event-address">${address}</span>` : ''}${map ? `<a class="map-btn" href="${map}" target="_blank" rel="noopener" onclick="event.stopPropagation()"><i class="ti ti-map-2"></i>マップ</a>` : ''}</div>`;
+  return `<div class="event-place">${address ? `<span class="event-address">${address}</span>` : ''}${map ? `<a class="map-btn" href="${map}" target="_blank" rel="noopener" onclick="event.stopPropagation()"><i class="ti ti-map-2"></i>Googleマップ</a>` : ''}</div>`;
 }
 
 function getCatClass(cat) {

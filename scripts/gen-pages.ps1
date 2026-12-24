@@ -219,6 +219,13 @@ $pageTemplate = @'
     .links a { font-size: 13px; text-decoration: none; padding: 6px 12px; border: 1px solid #333; border-radius: 16px; color: #c9c9cf; }
     .links a:hover { border-color: #e8001d; color: #fff; }
     .links .n { color: #777; margin-left: 4px; }
+    .shops { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 14px; }
+    .shops a { display: flex; flex-direction: column; gap: 6px; padding: 16px; background: #141416; border: 1px solid #2a2a2e; border-radius: 10px; color: #ddd; text-decoration: none; }
+    .shops a:hover { border-color: #e8001d; }
+    .shops b { color: #fff; font-size: 15px; }
+    .shops span { font-size: 13px; line-height: 1.6; flex: 1; }
+    .shops em { font-style: normal; font-size: 13px; font-weight: 700; color: #ff4d5e; }
+    .shops-note { font-size: 12px; color: #999; margin: 8px 0 20px; }
     h2.sub-region { font-size: 13px; color: #888; margin: 14px 0 6px; }
     .related { margin-top: 28px; padding-top: 18px; border-top: 1px solid #222; font-size: 14px; }
     footer { border-top: 1px solid #222; padding: 24px 20px; text-align: center; font-size: 12px; color: #666; }
@@ -278,7 +285,7 @@ function Get-MapUrl($ev) {
 }
 function Map-LinkHtml($url) {
     if (-not $url) { return "" }
-    return " <a class=""map"" href=""$(Esc-Html $url)"" target=""_blank"" rel=""noopener"">マップ</a>"
+    return " <a class=""map"" href=""$(Esc-Html $url)"" target=""_blank"" rel=""noopener"">Googleマップ</a>"
 }
 function Get-EventTime($ev) {
     if ($ev.PSObject.Properties['time'] -and $ev.time) { return [string]$ev.time }
@@ -602,6 +609,20 @@ Write-Log "gen-pages: 一覧ページ $($hubUrls.Count) 枚（都道府県 $($pr
 # ---------------------------------------------------
 # 記事ページ
 # ---------------------------------------------------
+# 記事の一番下のお店紹介。/go/ を通すと、記事から何回押されたかが GA4 に残る
+$SHOPS_HTML = @'
+<div class="content"><h2 class="sec">パーツを探すなら</h2></div>
+<div class="shops">
+  <a href="/go/usdm/?utm_source=carjam&amp;utm_medium=article" target="_blank" rel="noopener">
+    <b>Us Custom Parts Shop USDM</b><span>海外パーツ専門の楽天市場店。レビュー4.93、全国送料無料、PL保険あり。</span><em>楽天市場で見る</em>
+  </a>
+  <a href="/go/souko/?utm_source=carjam&amp;utm_medium=article" target="_blank" rel="noopener">
+    <b>カスタムパーツ WORLD倉庫</b><span>輸入の実績は10年以上。お店に無い商品もお探しします。</span><em>楽天市場で見る</em>
+  </a>
+</div>
+<p class="shops-note">CARJAMを運営する株式会社USDMのお店です。</p>
+
+'@
 $articleUrls = @()
 foreach ($p in $posts) {
     if (-not $p.title) { continue }
@@ -634,6 +655,7 @@ foreach ($p in $posts) {
         "<div class=""meta""><div><dt>公開日</dt><dd>$dateJp</dd></div></div>`n" +
         "<div class=""content"">$contentHtml</div>`n" +
         "<div class=""tags"">$(($p.tags | ForEach-Object { "#" + (Esc-Html $_) }) -join " ")</div>`n" +
+        $SHOPS_HTML +
         "<a class=""btn ghost"" href=""../blog.html"">ブログ一覧へ戻る</a>"
 
     New-Page $title $descText $canonical $jsonLd $body "$PROJECT_ROOT\articles\$($p.id).html"
