@@ -19,6 +19,9 @@ $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 # 収集の直後・ページ生成の前に行う。gitが履歴を持つので日次では .bak を作らない。
 & "$scriptDir\dedup-events.ps1" -Apply -NoBackup
 
+# 書き方の違い（「第3回」「2027」など）で残った同じイベントを1件にまとめ、消したページは _redirects で送る
+node "$scriptDir\merge-dupes.js" --write | Select-Object -Last 1 | ForEach-Object { Write-Log "merge-dupes: $_" }
+
 # ブログ自動生成 + はてなブログ投稿
 & "$scriptDir\gen-blog.ps1"
 
@@ -55,7 +58,7 @@ try {
     Set-Location $PROJECT_ROOT
     $git = "C:\Program Files\Git\cmd\git.exe"
     # area / month は gen-pages.ps1 が作る都道府県別・月別の一覧ページ（2026-09-14 追加）
-    & $git add -A data/new-events.js data/new-blog-posts.js data/updates.js data/known-event-urls.json data/article-items data/item-keywords.json events articles area month today weekend sitemap.xml
+    & $git add -A data/new-events.js data/new-blog-posts.js data/updates.js data/known-event-urls.json data/article-items data/item-keywords.json data/page-map.json data/lastmod.json _redirects events articles area month series genre today weekend sitemap.xml
     $today = Get-Date -Format "yyyy-MM-dd"
     & $git commit -m "auto update: $today"
     & $git push

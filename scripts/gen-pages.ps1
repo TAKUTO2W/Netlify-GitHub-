@@ -133,7 +133,8 @@ foreach ($g in ($events | Where-Object { $_.date -ge '2026-12' -and $PREF_SLUG.C
 # 毎年・毎月あるイベントをつなぐための見出し（県＋回数や年を除いた名前）
 function Get-SeriesKey($ev) {
     $n = ([string]$ev.name).Normalize([Text.NormalizationForm]::FormKC) -replace '^【中止】', '' -replace '[|｜].*$', ''
-    $n = $n -replace '(19|20)\d\d(年度|年)?', '' -replace '第\s*[\d一二三四五六七八九十]+\s*回', '' -replace '(?i)vol\.?\s*\d+', '' -replace '(?i)\d+(st|nd|rd|th)\b', '' -replace '令和\d+年度?', ''
+    $n = $n -replace '[（(\[【][^）)\]】]*[）)\]】]', ''
+    $n = $n -replace '(19|20)\d\d(年度|年)?', '' -replace '\d+月(\d+日)?', '' -replace '第\s*[\d一二三四五六七八九十]+\s*回', '' -replace '(?i)vol\.?\s*\d+', '' -replace '(?i)\d+(st|nd|rd|th)\b', '' -replace '令和\d+年度?', ''
     $n = ($n -replace '[\W_]', '').ToLower()
     if ($n.Length -lt 5 -or $n -match '^(カーミーティング|オープンカーミーティング|クラシックカーフェスティバル|クラシックカーミーティング|オールドカーミーティング|昭和の乗り物大集合|旧車イベント)$') { return "" }
     return "$($ev.prefecture)|$n"
@@ -146,8 +147,56 @@ foreach ($e in $events) {
     [void]$series[$k].Add($e)
 }
 
+# 毎年・毎月あるイベントを1枚にまとめるページ（/series/番号.html）と、県×ジャンルのページ。
+# 一度作ったアドレスは変えない・消さないよう data\page-map.json に控える（2026-12-25）
+$PAGE_MAP_FILE = "$PROJECT_ROOT\data\page-map.json"
+$seriesPage = @{}; $genreKeep = @{}
+if (Test-Path $PAGE_MAP_FILE) {
+    $pm0 = [IO.File]::ReadAllText($PAGE_MAP_FILE, [Text.Encoding]::UTF8) | ConvertFrom-Json
+    foreach ($x in $pm0.series.PSObject.Properties) { $seriesPage[$x.Name] = [string]$x.Value }
+    foreach ($x in @($pm0.genre)) { if ($x) { $genreKeep[[string]$x] = $true } }
+}
+foreach ($k in $series.Keys) {
+    if ($seriesPage.ContainsKey($k)) { continue }
+    $ds = @($series[$k] | ForEach-Object { $_.date } | Sort-Object -Unique)
+    # 2日続きの1回だけの催しは入れない。20日以上あいて2回以上ある物だけ
+    if ($ds.Count -lt 2 -or ([datetime]$ds[-1] - [datetime]$ds[0]).Days -lt 20) { continue }
+    # 1年半より前に終わったきりの物（今もあるか分からない）と、レースの「第○戦」（毎年ずれる）は作らない
+    if (([datetime]$todayStr - [datetime]$ds[-1]).Days -gt 550 -or [string]$series[$k][0].name -match '第\s*\d+\s*戦|開幕戦|最終戦') { continue }
+    $seriesPage[$k] = [string](@($series[$k] | ForEach-Object { [int]$_.id } | Sort-Object)[0])
+}
+# 回数・年・日付を除いた、シリーズの呼び名
+function Get-SeriesName($ev) {
+    $n = ([string]$ev.name) -replace '^【中止】', '' -replace '[|｜].*$', ''
+    $n = $n -replace '[（(【\[]\s*(19|20)\d\d年?[^）)】\]]*[）)】\]]', '' -replace '第\s*[\d０-９一二三四五六七八九十]+\s*回', '' -replace '(19|20)\d\d(年度|年)?(\d+月)?', '' -replace '２０\d\d年?', ''
+    $n = $n -replace '\d+月(\d+日)?', '' -replace 'のご案内', '' -replace '(?i)^\d+(st|nd|rd|th)\s+', ''
+    $n = $n -replace '\s+(?=[（）(]|[）)])', '' -replace '[（(]\s*[）)]', ''
+    return ($n -replace '[\s　]+', ' ').Trim(' ', '　', '-', '・', '～', '〜')
+}
+
+# ジャンル。県ごとは、これまでに3件以上ある組み合わせだけ作る
+$GENRES = @(
+    @{ slug = 'kyusha';  name = '旧車・クラシックカー';         word = '旧車イベント';       pat = '旧車|クラシック|オールドカー|オールドタイム|ノスタルジック|レトロカー|昭和|ヒストリック|ネオクラ|名車|CLASSIC|NOSTALGIC'; cat = 'クラシックカー' }
+    @{ slug = 'buhin';   name = '部品交換会・スワップミート';   word = '部品交換会';         pat = '部品交換|スワップ|SWAP ?MEET'; cat = '' }
+    @{ slug = 'itasha';  name = '痛車';                         word = '痛車イベント';       pat = '痛車|痛フェス|ITASHA|これぱ'; cat = '' }
+    @{ slug = 'soukou';  name = '走行会・ジムカーナ・ドリフト'; word = '走行会';             pat = '走行会|ジムカーナ|ドリフト|サーキットトライアル|タイムアタック'; cat = '' }
+    @{ slug = 'amesha';  name = 'アメ車・ローライダー';         word = 'アメ車イベント';     pat = 'アメ車|アメリカン|ローライダー|LOWRIDER|ホットロッド|HOT ?ROD|MOONEYES|ムーンアイズ|SUNDAY JAM|TRUCKIN|US ?MOOD|STREET CAR NATIONALS'; cat = '' }
+    @{ slug = 'camping'; name = 'キャンピングカー';             word = 'キャンピングカーのイベント'; pat = 'キャンピングカー'; cat = '' }
+)
+$genreAll = @{}; $genrePref = @{}
+foreach ($gn in $GENRES) {
+    $hit = @($events | Where-Object { ([string]$_.name).Normalize([Text.NormalizationForm]::FormKC) -match $gn.pat -or ($gn.cat -and $_.category -eq $gn.cat) })
+    $genreAll[$gn.slug] = $hit
+    foreach ($g in ($hit | Where-Object { $PREF_SLUG.Contains([string]$_.prefecture) } | Group-Object prefecture)) {
+        $gk = "$($PREF_SLUG[$g.Name])-$($gn.slug)"
+        if ($g.Count -ge 3 -or $genreKeep.ContainsKey($gk)) { $genrePref[$gk] = @($g.Group); $genreKeep[$gk] = $true }
+    }
+}
+$smap = [ordered]@{}; foreach ($k in ($seriesPage.Keys | Sort-Object)) { $smap[$k] = $seriesPage[$k] }
+[IO.File]::WriteAllText($PAGE_MAP_FILE, ([ordered]@{ series = $smap; genre = @($genreKeep.Keys | Sort-Object) } | ConvertTo-Json -Depth 4), $utf8NoBom)
+
 # 出力ディレクトリ（毎回作り直して古いページを掃除）
-foreach ($dir in @("$PROJECT_ROOT\area", "$PROJECT_ROOT\month", "$PROJECT_ROOT\today", "$PROJECT_ROOT\weekend")) {
+foreach ($dir in @("$PROJECT_ROOT\series", "$PROJECT_ROOT\genre", "$PROJECT_ROOT\area", "$PROJECT_ROOT\month", "$PROJECT_ROOT\today", "$PROJECT_ROOT\weekend")) {
     if (Test-Path $dir) { Remove-Item "$dir\*.html" -Force -ErrorAction SilentlyContinue }
     else { New-Item -ItemType Directory -Path $dir | Out-Null }
 }
@@ -234,13 +283,28 @@ $pageTemplate = @'
 {{BODY}}
 </main>
 <footer>
-  <a href="../index.html">CARJAM — 日本全国のカーイベント情報</a>　|　<a href="../today/">今日の車イベント</a>　|　<a href="../weekend/">今週末の車イベント</a>　|　<a href="../area/index.html">都道府県から探す</a>　|　<a href="../blog.html">ブログ</a>　|　<a href="../privacy.html">プライバシーポリシー</a>
+  <a href="../index.html">CARJAM — 日本全国のカーイベント情報</a>　|　<a href="../today/">今日の車イベント</a>　|　<a href="../weekend/">今週末の車イベント</a>　|　<a href="../area/index.html">都道府県から探す</a>　|　<a href="../genre/index.html">ジャンルから探す</a>　|　<a href="../blog.html">ブログ</a>　|　<a href="../privacy.html">プライバシーポリシー</a>
 </footer>
 </body>
 </html>
 '@
 
-function New-Page($title, $desc, $canonical, $jsonLd, $body, $outPath) {
+# sitemap に書く最終更新日。毎朝すべて「今日」にすると Google に当てにされなくなるので、中身が変わった日だけを書く。
+# $core は変わったかを見る文字（同じ県の予定など、毎日入れ替わる部分は入れない）。$first は初めて控える時の日付
+$LASTMOD_FILE = "$PROJECT_ROOT\data\lastmod.json"
+$lastmod = @{}
+if (Test-Path $LASTMOD_FILE) { foreach ($x in ([IO.File]::ReadAllText($LASTMOD_FILE, [Text.Encoding]::UTF8) | ConvertFrom-Json).PSObject.Properties) { $lastmod[$x.Name] = [string]$x.Value } }
+$sha = [Security.Cryptography.SHA1]::Create()
+function Set-LastMod($url, $core, $first) {
+    $h = ([BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes([string]$core))) -replace '-', '').Substring(0, 10)
+    $old = $lastmod[$url]
+    if ($old -and $old.StartsWith("$h ")) { return }
+    $d = if (-not $old -and $first -and $first -lt $todayStr) { $first } else { $todayStr }
+    $lastmod[$url] = "$h $d"
+}
+
+function New-Page($title, $desc, $canonical, $jsonLd, $body, $outPath, $core, $first) {
+    Set-LastMod $canonical $(if ($core) { "$title$core" } else { "$title$body" }) $first
     $html = $pageTemplate.Replace("{{TITLE}}", (Esc-Html $title)).
         Replace("{{DESC}}", (Esc-Html $desc)).
         Replace("{{CANONICAL}}", $canonical).
@@ -323,6 +387,13 @@ function Related-LinksHtml($ev) {
     if ($prefMonth.ContainsKey("$pref|$ym")) {
         $parts += "<a href=""../area/$($PREF_SLUG[$pref])-$($ym).html"">$(Esc-Html $pref)の$(Month-Label $ym)のイベント</a>"
     }
+    foreach ($gn in $GENRES) {
+        if ($genreAll[$gn.slug] -contains $ev) {
+            $gk = "$($PREF_SLUG[$pref])-$($gn.slug)"
+            if ($genrePref.ContainsKey($gk)) { $parts += "<a href=""../area/$gk.html"">$(Esc-Html $pref)の$($gn.word)</a>" }
+            $parts += "<a href=""../genre/$($gn.slug).html"">全国の$($gn.word)</a>"
+        }
+    }
     $parts += "<a href=""../weekend/"">今週末の車イベント</a>"
     $parts += "<a href=""../area/index.html"">都道府県から探す</a>"
     return "<div class=""related""><div class=""links"">" + ($parts -join "") + "</div></div>"
@@ -339,6 +410,7 @@ function Series-Html($ev) {
     $html = ""
     if ($ev.name -match '^【中止】') { $html += "<p class=""notice"">このイベントは中止です。最新の情報は主催者の発表を確認してください。</p>" }
     elseif ($end -lt $todayStr) { $html += "<p class=""notice"">このイベントは終了しました。$(if ($next.Count) { "次の予定は下にあります。" })</p>" }
+    if ($k -and $seriesPage.ContainsKey($k)) { $html += "<p class=""lead""><a class=""btn ghost"" href=""../series/$($seriesPage[$k]).html"">$(Esc-Html (Get-SeriesName $ev)) の次回とこれまでの日程</a></p>" }
     if ($next.Count) { $html += "<div class=""content""><h2 class=""sec"">次回の予定</h2></div>" + (Event-ListHtml $next) }
     if ($past.Count) { $html += "<div class=""content""><h2 class=""sec"">これまでの開催</h2></div>" + (Event-ListHtml $past) }
     return $html
@@ -367,6 +439,20 @@ function ItemList-JsonLd($name, $list) {
 # ---------------------------------------------------
 # イベントページ
 # ---------------------------------------------------
+# 検索結果に出る説明文。日時・会場・料金など、分かっていることを先に書く
+function Event-Desc($e, $venue) {
+    $end = if ($e.endDate) { $e.endDate } else { $e.date }
+    $nm = ([string]$e.name) -replace '[|｜].*$', ''
+    if ($e.PSObject.Properties['aka'] -and $e.aka -and ([string]@($e.aka)[0]).Length -le 20) { $nm += "（$(@($e.aka)[0])）" }
+    $t = Get-EventTime $e
+    if (-not $t -and $e.PSObject.Properties['hours'] -and $e.hours) { $t = [string]$e.hours }
+    $when = (Format-DateDow $e.date) + $(if ($end -ne $e.date) { "〜" + (Format-DateDow $end) })
+    $where = "$($e.prefecture)$(if ($venue) { "・" + (Remove-Pref $venue ([string]$e.prefecture)) })"
+    $x = "$($nm)は$($when)$(if ($t) { "（$t）" })、$($where)で$(if ($end -lt $todayStr) { "開かれました" } else { "開催" })。"
+    foreach ($pair in @(@("fee","料金"), @("parking","駐車場"))) { if ($e.PSObject.Properties[$pair[0]] -and $e.($pair[0]) -and $x.Length -lt 90) { $x += "$($pair[1]): $($e.($pair[0]))。" } }
+    if ($x.Length -lt 95) { $x += $(if ($end -lt $todayStr) { "次回の予定と、同じ県のほかの車イベントも載せています。" } else { "会場の地図・公式情報へのリンクと、同じ県のほかの予定も載せています。" }) }
+    return $x
+}
 $eventUrls = @()
 $upcomingByPref = @{}
 foreach ($g in ($upcoming | Group-Object prefecture)) { $upcomingByPref[$g.Name] = @($g.Group) }
@@ -384,7 +470,7 @@ foreach ($e in $events) {
         $room = 60 - $tail.Length
         $title = $(if ($e.name.Length -gt $room) { $e.name.Substring(0, $room - 1) + "…" } else { $e.name }) + $tail
     }
-    $descText = "「$($e.name)」の開催情報。開催日: $dateJp、開催地: $($e.prefecture)$(if ($venue) { "・$venue" })。日本全国のカーイベント情報はCARJAMでチェック。"
+    $descText = Event-Desc $e $venue
 
     $ld = [ordered]@{
         "@context" = "https://schema.org"
@@ -414,6 +500,10 @@ foreach ($e in $events) {
     if ($time -match '^(\d{1,2}:\d{2})〜' -and (-not $e.endDate -or $e.endDate -eq $e.date)) { $ld.startDate = "$($e.date)T$($Matches[1].PadLeft(5, '0')):00+09:00" }
     $jsonLd = $ld | ConvertTo-Json -Depth 6 -Compress
 
+    # 時間・料金を上の表に出している時は、説明文の中の同じ文（収集元の書き方のままで読みにくい）を省く
+    $shown = [string]$e.description
+    if ($e.PSObject.Properties['hours'] -and $e.hours) { $shown = $shown -replace '開催時間は.*?(?=主催は|入場・参加費は|所在地は|$)', '' }
+    if ($e.PSObject.Properties['fee'] -and $e.fee) { $shown = $shown -replace '入場・参加費は「[^」]*」。?', '' }
     $body = "<div class=""chip"">$(Esc-Html $e.category)</div>`n" +
         "<h1>$(Esc-Html $e.name)</h1>`n" +
         "<div class=""meta"">" +
@@ -424,12 +514,14 @@ foreach ($e in $events) {
         $(if ($address -or $mapUrl) { "<div><dt>住所</dt><dd>$(Esc-Html $address)$(Map-LinkHtml $mapUrl)</dd></div>" }) +
         $(foreach ($pair in @(@("hours","開催時間"), @("fee","料金"), @("parking","駐車場"), @("access","行き方"), @("rain","雨の日"), @("note","ご注意"))) { if ($e.PSObject.Properties[$pair[0]] -and $e.($pair[0])) { "<div><dt>$($pair[1])</dt><dd>$(Esc-Html $e.($pair[0]))</dd></div>" } }) +
         "</div>`n" +
-        $(if ($e.description) { "<div class=""content""><p>$(Esc-Html $e.description)</p></div>`n" }) +
+        $(if ($e.PSObject.Properties['aka'] -and $e.aka) { "<div class=""tags"">別の書き方: $(Esc-Html (@($e.aka) -join ' / '))</div>`n" }) +
+        $(if ($shown) { "<div class=""content""><p>$(Esc-Html $shown)</p></div>`n" }) +
         $(if ($e.url) { "<a class=""btn"" href=""$(Esc-Html $e.url)"" target=""_blank"" rel=""noopener"">イベント公式情報を見る</a>" }) +
         "<a class=""btn ghost"" href=""../index.html"">CARJAMで他のイベントを探す</a>" +
         (Series-Html $e) + (Nearby-Html $e) + (Related-LinksHtml $e)
 
-    New-Page $title $descText $canonical $jsonLd $body "$PROJECT_ROOT\events\$($e.id).html"
+    $coreText = "$($e.date)$($e.endDate)$($e.venue)$address$time$shown" + ((@('hours','fee','parking','access','rain','note') | ForEach-Object { if ($e.PSObject.Properties[$_]) { $e.$_ } }) -join '')
+    New-Page $title $descText $canonical $jsonLd $body "$PROJECT_ROOT\events\$($e.id).html" $coreText $e.date
     $eventUrls += $canonical
 }
 
@@ -470,6 +562,31 @@ function Month-LinksHtml($prefix) {
     return "<div class=""links"">" + ($links -join "") + "</div>"
 }
 
+# 過ぎた日を画面側で隠し、今日に印を付ける（更新は朝9時ごろのため）
+$DAY_SCRIPT = @'
+<script>
+(function () {
+  var t = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  document.querySelectorAll('.day').forEach(function (s) {
+    if (s.dataset.date < t) s.hidden = true;
+    if (s.dataset.date === t) s.querySelector('h2').insertAdjacentText('afterbegin', '今日 ');
+  });
+})();
+</script>
+'@
+
+# 県ページの上に出す「今日・今週末」。今日から8日間のうち、予定のある日だけ
+function Week-Html($pref, $list) {
+    $sb = New-Object System.Text.StringBuilder
+    foreach ($i in 0..7) {
+        $iso = (Get-Date).AddDays($i).ToString("yyyy-MM-dd")
+        $dl = @($list | Where-Object { $_.date -le $iso -and $(if ($_.endDate) { $_.endDate } else { $_.date }) -ge $iso })
+        if ($dl.Count) { [void]$sb.Append("<section class=""day"" data-date=""$iso""><div class=""content""><h2 class=""sec"">$(Format-DateDow $iso)（$($dl.Count)件）</h2></div>" + (Event-ListHtml $dl) + "</section>") }
+    }
+    if (-not $sb.Length) { return "<p class=""notice"">今日から1週間の$(Esc-Html $pref)の予定は、いま見つかっていません。次は $(Format-DateDow $list[0].date) の「$(Esc-Html ($list[0].name -replace '[|｜].*$', ''))」です。</p>" }
+    return "<p class=""notice"">$(Esc-Html $pref)の今日・今週末の車イベント</p>" + $sb.ToString() + $DAY_SCRIPT
+}
+
 # 都道府県別。予定が0件でもページは残し、これまでのイベントを載せる
 foreach ($pref in @($PREF_SLUG.Keys)) {
     $all = @($events | Where-Object { $_.prefecture -eq $pref })
@@ -480,19 +597,28 @@ foreach ($pref in @($PREF_SLUG.Keys)) {
     $region = @($REGION_PREFS.Keys | Where-Object { $REGION_PREFS[$_] -contains $pref })[0]
     $years = @($list | ForEach-Object { $_.date.Substring(0,4) } | Where-Object { [int]$_ -ge $yearNow } | Sort-Object -Unique | Select-Object -First 2)
     if ($years.Count -eq 0) { $years = @("$yearNow") }
-    $title = "$($pref)のカーイベント・車イベント一覧【$($years -join '・')年】| CARJAM"
+    $title = "$($pref)のカーイベント・車イベント一覧【今日・今週末・$($years -join '・')年】| CARJAM"
     $lead = if ($list.Count) { "$(Esc-Html $pref)で今後開催予定のカーイベントは <strong>$($list.Count)件</strong>（$(Format-DateDow $list[0].date)から）。イベント名を押すと、開催日・会場・公式情報をまとめたページが開きます。日程は変わることがあるので、お出かけ前に公式情報を確認してください。" }
         else { "$(Esc-Html $pref)で、いま日程が分かっているカーイベントはありません。見つかりしだい毎朝追加します。近くの県の予定と、これまでに$(Esc-Html $pref)で開かれたイベントを載せています。" }
     $descText = if ($list.Count) { "$($pref)で開催予定のカーイベント$($list.Count)件を日付順に掲載。カーミーティング・旧車・カスタムカーショー・サーキット走行会など、$($pref)の車イベント情報をCARJAMでまとめてチェック。" }
         else { "$($pref)のカーイベント情報。これまでに開かれたイベントと、近くの県の予定をまとめています。新しい日程は毎朝追加します。" }
     $pm = @($prefMonth.Keys | Where-Object { $_.StartsWith("$pref|") -and $_.Substring($pref.Length + 1) -ge $todayStr.Substring(0,7) } | Sort-Object | ForEach-Object {
         $ym = $_.Substring($pref.Length + 1); "<a href=""$($slug)-$($ym).html"">$(Month-Label $ym)<span class=""n"">$($prefMonth[$_].Count)</span></a>" })
+    $gl = @($GENRES | Where-Object { $genrePref.ContainsKey("$slug-$($_.slug)") } | ForEach-Object { "<a href=""$slug-$($_.slug).html"">$(Esc-Html $_.word)</a>" })
+    $pastAll = @($all | Where-Object { $_.date -lt $todayStr -and $list -notcontains $_ } | Sort-Object date -Descending)
+    if ($pastAll.Count -gt 15) {
+        $sec = foreach ($g in ($pastAll | Group-Object { $_.date.Substring(0,4) } | Sort-Object Name -Descending)) { "<div class=""content""><h2 class=""sec"">$($g.Name)年（$($g.Count)件）</h2></div>" + (Event-ListHtml $g.Group) }
+        New-Page "$($pref)でこれまでに開かれた車イベント一覧 | CARJAM" "$($pref)でこれまでに開かれたカーイベント$($pastAll.Count)件を年ごとに掲載。毎年あるイベントの時期や会場を確かめるのに使えます。" "$SITE_URL/area/$($slug)-past.html" (ItemList-JsonLd "$($pref)でこれまでに開かれたカーイベント" $pastAll) ("<div class=""chip"">$(Esc-Html $pref)</div>`n<h1>$(Esc-Html $pref)でこれまでに開かれた車イベント</h1>`n<p class=""lead"">終わったイベントの記録です。これからの予定は <a href=""$($slug).html"">$(Esc-Html $pref)のカーイベント一覧</a> にあります。</p>`n" + ($sec -join "")) "$PROJECT_ROOT\area\$($slug)-past.html"
+        $hubUrls += "$SITE_URL/area/$($slug)-past.html"
+    }
     $body = "<div class=""chip"">都道府県別</div>`n" +
         "<h1>$(Esc-Html $pref)のカーイベント一覧</h1>`n" +
         "<p class=""lead"">$lead</p>`n" +
-        $(if ($pm.Count) { "<div class=""links"">" + ($pm -join "") + "</div>" }) +
-        $(if ($list.Count) { Event-ListHtml $list }) +
+        $(if ($pm.Count + $gl.Count) { "<div class=""links"">" + (($pm + $gl) -join "") + "</div>" }) +
+        $(if ($list.Count) { Week-Html $pref $list }) +
+        $(if ($list.Count) { "<div class=""content""><h2 class=""sec"">$(Esc-Html $pref)のこれからの予定（$($list.Count)件）</h2></div>" + (Event-ListHtml $list) }) +
         $(if ($done.Count) { "<div class=""content""><h2 class=""sec"">これまでに$(Esc-Html $pref)で開かれたイベント</h2></div>" + (Event-ListHtml $done) }) +
+        $(if ($pastAll.Count -gt 15) { "<p class=""lead""><a class=""btn ghost"" href=""$($slug)-past.html"">$(Esc-Html $pref)のこれまでのイベントをすべて見る（$($pastAll.Count)件）</a></p>" }) +
         "<div class=""content""><h2 class=""sec"">$(Esc-Html $region)のほかの県</h2></div>" + (Region-LinksHtml $region) +
         "<div class=""content""><h2 class=""sec"">月別に探す</h2></div>" + (Month-LinksHtml "../month/") +
         "<a class=""btn ghost"" href=""index.html"">都道府県の一覧へ</a><a class=""btn ghost"" href=""../index.html"">CARJAMトップへ</a>"
@@ -555,17 +681,7 @@ function Day-SectionsHtml($days) {
         [void]$sb.Append("<section class=""day"" data-date=""$iso""><div class=""content""><h2 class=""sec"">$(Format-DateDow $iso)（$($dl.Count)件）</h2></div>" +
             $(if ($dl.Count) { Event-ListHtml $dl } else { "<p class=""lead"">この日の予定は、いま見つかっていません。</p>" }) + "</section>")
     }
-    [void]$sb.Append(@'
-<script>
-(function () {
-  var t = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-  document.querySelectorAll('.day').forEach(function (s) {
-    if (s.dataset.date < t) s.hidden = true;
-    if (s.dataset.date === t) s.querySelector('h2').insertAdjacentText('afterbegin', '今日 ');
-  });
-})();
-</script>
-'@)
+    [void]$sb.Append($DAY_SCRIPT)
     return $sb.ToString()
 }
 $t0 = (Get-Date).Date
@@ -586,6 +702,90 @@ foreach ($dp in $dayPages) {
     New-Page "$($dp.name)の車イベント・カーイベント【全国・毎日更新】| CARJAM" "$($dp.name)開かれる全国の車イベントを、時間・住所・地図つきで日付ごとに掲載。カーミーティング、旧車、部品交換会、サーキット走行会など。毎朝更新。" $canonical '{"@context":"https://schema.org","@type":"CollectionPage"}' $body "$PROJECT_ROOT\$($dp.slug)\index.html"
     $hubUrls += $canonical
 }
+
+# 毎年・毎月あるイベントのページ
+$bySeriesPage = @()
+foreach ($k in @($seriesPage.Keys | Sort-Object)) {
+    if (-not $series.ContainsKey($k)) { continue }
+    $sl = @($series[$k] | Sort-Object date, id)
+    $next = @($sl | Where-Object { $(if ($_.endDate) { $_.endDate } else { $_.date }) -ge $todayStr })
+    $past = @($sl | Where-Object { $next -notcontains $_ } | Sort-Object date -Descending)
+    $ev = if ($next.Count) { $next[0] } else { $past[0] }
+    $nm = Get-SeriesName $ev
+    $pref = [string]$ev.prefecture
+    $venue = if ($ev.venue -and $ev.venue -ne "未定") { [string]$ev.venue } else { "" }
+    $canonical = "$SITE_URL/series/$($seriesPage[$k]).html"
+    $nextYear = if ($next.Count) { $ev.date.Substring(0,4) } else { [string][Math]::Max([int]$past[0].date.Substring(0,4) + 1, $(if ([datetime]"$yearNow$($past[0].date.Substring(4))" -lt [datetime]$todayStr) { [int]$yearNow + 1 } else { [int]$yearNow })) }
+    $title = "$nm【$($nextYear)年】次回の日程・会場・これまでの開催 | CARJAM"
+    if ($title.Length -gt 60) { $title = "$(if ($nm.Length -gt 36) { $nm.Substring(0, 35) + "…" } else { $nm })【$($nextYear)年】次回の日程・会場 | CARJAM" }
+    $time = Get-EventTime $ev
+    $address = Get-EventAddress $ev; $mapUrl = Get-MapUrl $ev
+    $months = @($sl | ForEach-Object { [int]$_.date.Substring(5,2) } | Group-Object | Sort-Object Count -Descending)
+    $yrs = @($sl | ForEach-Object { $_.date.Substring(0,4) } | Sort-Object -Unique)
+    $lead = if ($next.Count) { "$(Esc-Html $nm)の次回は <strong>$(Format-DateDow $ev.date)</strong>$(if ($time) { "（$time）" })、$(Esc-Html $pref)$(if ($venue) { "・" + (Esc-Html (Remove-Pref $venue $pref)) })で開催の予定です。" }
+        else { "$(Esc-Html $nm)の次回の日程は、まだ分かっていません。前回は <strong>$(Format-DateDow $ev.date)</strong> に$(Esc-Html $pref)$(if ($venue) { "・" + (Esc-Html (Remove-Pref $venue $pref)) })で開かれました。$(if ($yrs.Count -ge 2 -and $months.Count -eq 1) { "これまでは毎回 $($months[0].Name)月に開かれています。" })日程が見つかりしだい、ここに載せます。" }
+    $descText = ($lead -replace '<[^>]+>', '') -replace '&amp;', '&'
+    if ($descText.Length -lt 100) { $descText += "これまでの開催$($past.Count)回分と、会場の地図も載せています。" }
+    $body = "<div class=""chip"">$(Esc-Html $pref)のイベント</div>`n<h1>$(Esc-Html $nm) 次回の日程とこれまでの開催</h1>`n<p class=""lead"">$lead</p>`n" +
+        "<div class=""meta""><div><dt>$(if ($next.Count) { "次回" } else { "前回" })</dt><dd>$(Format-DateDow $ev.date)$(if ($ev.endDate -and $ev.endDate -ne $ev.date) { " 〜 " + (Format-DateDow $ev.endDate) })</dd></div>" +
+        $(if ($time) { "<div><dt>時間</dt><dd>$time</dd></div>" }) +
+        "<div><dt>会場</dt><dd>$(Esc-Html $(if ($venue) { $venue } else { $pref }))</dd></div>" +
+        $(if ($address -or $mapUrl) { "<div><dt>住所</dt><dd>$(Esc-Html $address)$(Map-LinkHtml $mapUrl)</dd></div>" }) +
+        $(foreach ($pair in @(@("hours","開催時間"), @("fee","料金"), @("parking","駐車場"), @("access","行き方"))) { if ($ev.PSObject.Properties[$pair[0]] -and $ev.($pair[0])) { "<div><dt>$($pair[1])</dt><dd>$(Esc-Html $ev.($pair[0]))</dd></div>" } }) + "</div>`n" +
+        "<a class=""btn"" href=""../events/$($ev.id).html"">$(if ($next.Count) { "次回の" } else { "前回の" })くわしい情報を見る</a>" +
+        $(if ($next.Count) { "<div class=""content""><h2 class=""sec"">これからの日程（$($next.Count)回）</h2></div>" + (Event-ListHtml $next) }) +
+        $(if ($past.Count) { "<div class=""content""><h2 class=""sec"">これまでの開催（$($past.Count)回）</h2></div>" + (Event-ListHtml $past) }) +
+        "<p class=""lead"">日程は変わることがあります。お出かけ前に主催者の発表を確認してください。</p>" + (Nearby-Html $ev) + (Related-LinksHtml $ev)
+    New-Page $title $descText $canonical (ItemList-JsonLd $nm (@($next) + @($past))) $body "$PROJECT_ROOT\series\$($seriesPage[$k]).html" (@($sl | ForEach-Object { "$($_.id)$($_.date)$($_.venue)" }) -join '|')
+    $hubUrls += $canonical
+    $bySeriesPage += [pscustomobject]@{ name = $nm; pref = $pref; slug = $seriesPage[$k]; next = $(if ($next.Count) { $ev.date } else { "" }) }
+}
+
+# ジャンル別（全国）と、県×ジャンル
+foreach ($gn in $GENRES) {
+    $gu = @($genreAll[$gn.slug] | Where-Object { $upcoming -contains $_ } | Sort-Object date, id)
+    $gp = @($genreAll[$gn.slug] | Where-Object { $_.date -lt $todayStr -and $gu -notcontains $_ } | Sort-Object date -Descending)
+    $prefLinks = @($PREF_SLUG.Keys | Where-Object { $genrePref.ContainsKey("$($PREF_SLUG[$_])-$($gn.slug)") } | ForEach-Object { $q = $_
+        "<a href=""../area/$($PREF_SLUG[$q])-$($gn.slug).html"">$q<span class=""n"">$(@($gu | Where-Object { $_.prefecture -eq $q }).Count)</span></a>" })
+    $yl = @($gu | ForEach-Object { $_.date.Substring(0,4) } | Sort-Object -Unique | Select-Object -First 2)
+    if (-not $yl.Count) { $yl = @("$yearNow") }
+    $sec = foreach ($g in ($gu | Group-Object { $_.date.Substring(0,7) } | Sort-Object Name)) { "<div class=""content""><h2 class=""sec"">$(Month-Label $g.Name)（$($g.Count)件）</h2></div>" + (Event-ListHtml $g.Group) }
+    $canonical = "$SITE_URL/genre/$($gn.slug).html"
+    $body = "<div class=""chip"">ジャンル別</div>`n<h1>全国の$($gn.name)イベント一覧</h1>`n" +
+        "<p class=""lead"">これから全国で開かれる$($gn.name)のイベントは <strong>$($gu.Count)件</strong>。日付の早い順に、月ごとに並べています。毎朝更新しています。</p>`n" +
+        $(if ($prefLinks.Count) { "<div class=""content""><h2 class=""sec"">県ごとに見る</h2></div><div class=""links"">" + ($prefLinks -join "") + "</div>" }) +
+        ($sec -join "") +
+        $(if ($gp.Count) { "<div class=""content""><h2 class=""sec"">最近開かれたイベント</h2></div>" + (Event-ListHtml ($gp | Select-Object -First 20)) }) +
+        "<a class=""btn ghost"" href=""index.html"">ほかのジャンル</a><a class=""btn ghost"" href=""../area/index.html"">都道府県から探す</a>"
+    New-Page "$($gn.word)の日程一覧【全国・$($yl -join '・')年】| CARJAM" "全国の$($gn.name)イベント$($gu.Count)件を日付順に掲載。会場の住所・時間・地図つきで、県ごとにも探せます。毎朝更新。" $canonical (ItemList-JsonLd "全国の$($gn.name)イベント" $(if ($gu.Count) { $gu } else { $gp })) $body "$PROJECT_ROOT\genre\$($gn.slug).html"
+    $hubUrls += $canonical
+    foreach ($pref in @($PREF_SLUG.Keys)) {
+        $gk = "$($PREF_SLUG[$pref])-$($gn.slug)"
+        if (-not $genrePref.ContainsKey($gk)) { continue }
+        $pu = @($genrePref[$gk] | Where-Object { $gu -contains $_ } | Sort-Object date, id)
+        $pp = @($genrePref[$gk] | Where-Object { $gu -notcontains $_ } | Sort-Object date -Descending | Select-Object -First 30)
+        $region = @($REGION_PREFS.Keys | Where-Object { $REGION_PREFS[$_] -contains $pref })[0]
+        $near = @($gu | Where-Object { $_.prefecture -ne $pref -and $REGION_PREFS[$region] -contains $_.prefecture } | Select-Object -First 8)
+        $canonical = "$SITE_URL/area/$gk.html"
+        $body = "<div class=""chip"">$(Esc-Html $pref)</div>`n<h1>$(Esc-Html $pref)の$($gn.name)イベント一覧</h1>`n" +
+            "<p class=""lead"">$(if ($pu.Count) { "これから$(Esc-Html $pref)で開かれる$($gn.name)のイベントは <strong>$($pu.Count)件</strong>。次は $(Format-DateDow $pu[0].date) です。" } else { "$(Esc-Html $pref)の$($gn.name)のイベントで、いま日程が分かっている物はありません。近くの県の予定と、これまでの開催を載せています。" })毎朝更新しています。</p>`n" +
+            $(if ($pu.Count) { "<div class=""content""><h2 class=""sec"">これからの予定</h2></div>" + (Event-ListHtml $pu) }) +
+            $(if ($near.Count) { "<div class=""content""><h2 class=""sec"">近くの県の$($gn.word)</h2></div>" + (Event-ListHtml $near) }) +
+            $(if ($pp.Count) { "<div class=""content""><h2 class=""sec"">これまでの開催</h2></div>" + (Event-ListHtml $pp) }) +
+            "<a class=""btn ghost"" href=""$($PREF_SLUG[$pref]).html"">$(Esc-Html $pref)のイベントをすべて見る</a><a class=""btn ghost"" href=""../genre/$($gn.slug).html"">全国の$($gn.word)</a>"
+        New-Page "$($pref)の$($gn.word)・日程一覧【$($yl -join '・')年】| CARJAM" "$($pref)の$($gn.name)イベント。$(if ($pu.Count) { "これからの$($pu.Count)件" } else { "近くの県の予定" })とこれまでの開催を、会場の住所・時間・地図つきで掲載。毎朝更新。" $canonical (ItemList-JsonLd "$($pref)の$($gn.name)イベント" $(if ($pu.Count) { $pu } else { $pp })) $body "$PROJECT_ROOT\area\$gk.html"
+        $hubUrls += $canonical
+    }
+}
+$body = "<div class=""chip"">ジャンルから探す</div>`n<h1>ジャンル別 カーイベント一覧</h1>`n<p class=""lead"">見たいジャンルを押すと、全国の予定を日付順で見られます。数字はこれからの件数です。</p>`n<div class=""links"">" +
+    (($GENRES | ForEach-Object { $q = $_; "<a href=""$($q.slug).html"">$($q.name)<span class=""n"">$(@($genreAll[$q.slug] | Where-Object { $upcoming -contains $_ }).Count)</span></a>" }) -join "") + "</div>" +
+    "<div class=""content""><h2 class=""sec"">毎年・毎月あるイベント</h2></div>" +
+    (($REGION_PREFS.Keys | ForEach-Object { $rg = $_; $m = @($bySeriesPage | Where-Object { $REGION_PREFS[$rg] -contains $_.pref })
+        if ($m.Count) { "<h2 class=""sub-region"">$rg</h2><div class=""links"">" + (($m | ForEach-Object { "<a href=""../series/$($_.slug).html"">$(Esc-Html $_.name)</a>" }) -join "") + "</div>" } }) -join "") +
+    "<a class=""btn ghost"" href=""../area/index.html"">都道府県から探す</a><a class=""btn ghost"" href=""../index.html"">CARJAMトップへ</a>"
+New-Page "ジャンル別 カーイベント一覧（旧車・部品交換会・痛車・走行会）| CARJAM" "全国のカーイベントを、旧車・部品交換会・痛車・走行会・アメ車・キャンピングカーのジャンルから探せます。毎年あるイベントの次回の日程も。" "$SITE_URL/genre/" '{"@context":"https://schema.org","@type":"CollectionPage","name":"ジャンル別 カーイベント一覧"}' $body "$PROJECT_ROOT\genre\index.html"
+$hubUrls += "$SITE_URL/genre/"
+Write-Log "gen-pages: シリーズ $($bySeriesPage.Count) 枚 / 県×ジャンル $($genrePref.Count) 枚"
 
 # 都道府県の索引
 $prefCount = @($upcoming | Where-Object { $PREF_SLUG.Contains([string]$_.prefecture) } | Select-Object -ExpandProperty prefecture -Unique).Count
@@ -695,7 +895,7 @@ foreach ($p in $posts) {
         (Article-EventsHtml $p.tags) + (Article-ItemsHtml $p.id) + $SHOPS_HTML + "</div>" +
         "<a class=""btn ghost"" href=""../blog.html"">ブログ一覧へ戻る</a>"
 
-    New-Page $title $descText $canonical $jsonLd $body "$PROJECT_ROOT\articles\$($p.id).html"
+    New-Page $title $descText $canonical $jsonLd $body "$PROJECT_ROOT\articles\$($p.id).html" "$contentHtml" $p.date
     $articleUrls += $canonical
 }
 
@@ -708,12 +908,13 @@ $staticUrls = @("$SITE_URL/", "$SITE_URL/blog.html", "$SITE_URL/world/", "$SITE_
 $sb = New-Object System.Text.StringBuilder
 [void]$sb.AppendLine('<?xml version="1.0" encoding="UTF-8"?>')
 [void]$sb.AppendLine('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
-foreach ($u in ($staticUrls + $hubUrls)) {
-    [void]$sb.AppendLine("  <url><loc>$u</loc><lastmod>$today</lastmod></url>")
+foreach ($u in $staticUrls) { [void]$sb.AppendLine("  <url><loc>$u</loc></url>") }
+$used = [ordered]@{}
+foreach ($u in ($hubUrls + $eventUrls + $articleUrls)) {
+    $used[$u] = $lastmod[$u]
+    [void]$sb.AppendLine("  <url><loc>$u</loc><lastmod>$(([string]$lastmod[$u]).Substring(11))</lastmod></url>")
 }
-foreach ($u in ($eventUrls + $articleUrls)) {
-    [void]$sb.AppendLine("  <url><loc>$u</loc></url>")
-}
+[IO.File]::WriteAllText($LASTMOD_FILE, ($used | ConvertTo-Json), $utf8NoBom)
 [void]$sb.AppendLine('</urlset>')
 [IO.File]::WriteAllText("$PROJECT_ROOT\sitemap.xml", $sb.ToString(), $utf8NoBom)
 
