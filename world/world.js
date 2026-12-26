@@ -56,7 +56,8 @@
     $('years').querySelectorAll('button').forEach(b => b.onclick = () => { year = b.textContent; st.month = ''; st.country = ''; draw(); });
     drawRegions();
     const inRegion = all.filter(e => !st.region || e.region === st.region);
-    options('f-country', 'すべての国', [...new Set(inRegion.map(e => e.country))], st.country);
+    const per = {}; inRegion.forEach(e => per[e.country] = (per[e.country] || 0) + 1);
+    options('f-country', 'すべての国', Object.keys(per).sort((a, b) => per[b] - per[a]), st.country, c => `${c}（${per[c]}）`);
     options('f-month', 'すべての月', [...new Set(all.map(e => e.date.slice(0, 7)))].sort(), st.month, ym);
     options('f-cat', 'すべてのジャンル', Object.keys(catCls).filter(c => all.some(e => e.category === c)), st.cat);
     const q = st.q.trim().toLowerCase();
