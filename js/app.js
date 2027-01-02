@@ -263,48 +263,49 @@ document.getElementById('modal').addEventListener('click', e => {
 });
 document.getElementById('modal-close').addEventListener('click', () => document.getElementById('modal').classList.remove('open'));
 
-// ===== 写真 =====
-// data/photos.js の決まりで1枚選ぶ。real が付かない物はジャンルの「イメージ」。gen-pages.ps1 の Get-EventPhoto と同じ決まり
-function photoRule(e) {
-  const P = window.EVENT_PHOTOS;
-  if (!P) return null;
+// ===== 画像 =====
+// 公式ページのシェア用画像（data/flyers.js）→ 本物の会場写真（data/photos.js）の順。どちらも無ければ何も出さない
+// gen-pages.ps1 の Get-EventPhoto と同じ決まり
+function bigRule(e) {
   const n = e.name.normalize('NFKC');
-  const rule = P.rules.find(r => (r.re || (r.re = new RegExp(r.pat, 'i'))).test(n));
-  return rule || { set: P.cats[e.category] || 'meet' };
+  return window.EVENT_PHOTOS && EVENT_PHOTOS.rules.find(r => (r.re || (r.re = new RegExp(r.pat, 'i'))).test(n));
 }
-// i は一覧の中の順番。渡すと、隣どうしで同じ写真が続かない
-function eventPhoto(e, i = e.id) {
-  if (e.image) return { src: e.image, real: true };
-  const rule = photoRule(e);
-  if (!rule) return null;
-  const keys = EVENT_PHOTOS.sets[rule.set];
-  return { ...EVENT_PHOTOS.photos[keys[i % keys.length]], real: !!rule.when, when: rule.when || '' };
+function eventPhoto(e) {
+  if (e.image) return { src: e.image, label: '' };
+  const f = (window.EVENT_FLYERS || {})[e.id];
+  if (f && f.img) return { src: f.img, page: f.page, label: '画像: 公式ページ' };
+  const rule = bigRule(e);
+  if (!rule || !rule.when) return null;
+  const keys = EVENT_PHOTOS.sets[rule.set], p = EVENT_PHOTOS.photos[keys[e.id % keys.length]];
+  return { src: p.src, page: p.page, label: `${rule.when}／写真 ${p.by}` };
 }
-function renderThumb(e, i) {
-  const p = eventPhoto(e, i);
-  return p ? `<div class="event-thumb"><img src="${p.src}" alt="" loading="lazy" onerror="this.parentNode.remove()">${p.real ? '' : '<span>イメージ</span>'}</div>` : '';
+const escAttr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+function renderThumb(e) {
+  const p = eventPhoto(e);
+  if (!p) return '';
+  const img = `<img src="${escAttr(p.src)}" alt="${escAttr(e.name)}の画像" loading="lazy" onerror="this.parentNode.remove()">`;
+  return p.page ? `<a class="event-thumb" href="${escAttr(p.page)}" target="_blank" rel="noopener" title="${escAttr(p.label)}" onclick="event.stopPropagation()">${img}</a>` : `<div class="event-thumb">${img}</div>`;
 }
-// イベント一覧の上の横バナー。これから開かれる大きい催しを近い順に5つ
+// イベント一覧の上の横バナー。これから開かれる大きい催しのうち、画像がある物を近い順に5つ
 function renderBigEvents() {
   const box = document.getElementById('big-events');
   if (!box || !window.EVENT_PHOTOS) return;
   const seen = new Set();
-  const list = EVENTS_DATA.filter(e => !isEnded(e) && !e.name.startsWith('【中止】')).sort((a, b) => a.date < b.date ? -1 : 1)
-    .filter(e => { const r = photoRule(e); return r.big && !seen.has(r.pat + e.date.slice(0, 7)) && seen.add(r.pat + e.date.slice(0, 7)); }).slice(0, 5);
+  const list = EVENTS_DATA.filter(e => !isEnded(e) && !e.name.startsWith('【中止】') && bigRule(e) && eventPhoto(e)).sort((a, b) => a.date < b.date ? -1 : 1)
+    .filter(e => { const k = bigRule(e).pat + e.date.slice(0, 7); return !seen.has(k) && seen.add(k); }).slice(0, 5);
   if (!list.length) return;
   const n = new Date(), today = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
   box.querySelector('.big-track').innerHTML = list.map(e => {
     const p = eventPhoto(e), left = Math.round((Date.parse(e.date) - today) / 864e5);
-    const big = p.src.replace('/330px-', '/960px-');
+    const src = escAttr(p.src.replace('/330px-', '/960px-'));
     return `<a class="big-card" href="events/${e.id}.html">
-      <img src="${big}" alt="" loading="lazy" onerror="this.remove()">
+      <div class="big-img"><img class="big-blur" src="${src}" alt="" aria-hidden="true"><img src="${src}" alt="${escAttr(e.name)}の画像" onerror="this.parentNode.remove()"><span class="big-left">${left > 0 ? `あと${left}日` : '開催中'}</span></div>
       <div class="big-body">
-        <span class="big-left">${left > 0 ? `あと${left}日` : '開催中'}</span>
-        <div class="big-name">${e.name.split(/[｜|]/)[0]}</div>
+        <div class="big-name">${e.name.split(/[｜\|]/)[0]}</div>
         <div class="big-date">${formatDateRange(e.date, e.endDate)}</div>
         <div class="big-place">${e.venue.startsWith(e.prefecture) ? e.venue : e.prefecture + ' ' + e.venue}</div>
+        <div class="big-credit">${escAttr(p.label)}</div>
       </div>
-      <span class="big-credit">${p.when || 'イメージ'}${p.by ? '／写真 ' + p.by.replace(/</g, '&lt;') : ''}</span>
     </a>`;
   }).join('');
   box.hidden = false;
@@ -313,7 +314,7 @@ function renderBigEvents() {
 }
 
 // ===== RENDER CARD =====
-function renderEventCard(e, i) {
+function renderEventCard(e) {
   const fav = isFavorite(e.id);
   return `<div class="event-card${e.featured ? ' featured' : ''}${isEnded(e) ? ' ended' : ''}" onclick="openModal(EVENTS_DATA.find(x=>x.id===${e.id}))">
     <div class="event-card-body">
@@ -327,7 +328,7 @@ function renderEventCard(e, i) {
           <div class="event-date-range">${formatDateRange(e.date, e.endDate)}${getTime(e) ? ` <span class="event-time">${getTime(e)}</span>` : ''}</div>
           <div class="event-name">${e.name}</div>
         </div>
-        ${renderThumb(e, i)}
+        ${renderThumb(e)}
       </div>
       <div class="event-meta">
         <div class="event-meta-row"><i class="ti ti-map-pin event-meta-icon"></i>${e.prefecture} / ${e.venue}</div>
@@ -341,7 +342,7 @@ function renderEventCard(e, i) {
   </div>`;
 }
 
-function renderEventListItem(e, i) {
+function renderEventListItem(e) {
   const d = new Date(e.date);
   const fav = isFavorite(e.id);
   return `<div class="event-card-list${e.featured ? ' featured' : ''}${isEnded(e) ? ' ended' : ''}" onclick="openModal(EVENTS_DATA.find(x=>x.id===${e.id}))">
@@ -355,7 +356,7 @@ function renderEventListItem(e, i) {
       <div class="event-list-meta"><i class="ti ti-map-pin" style="font-size:11px;margin-right:4px"></i>${e.prefecture} ${e.venue}</div>
       ${renderPlace(e)}
     </div>
-    ${renderThumb(e, i)}
+    ${renderThumb(e)}
     <div class="event-list-cat"><span class="event-cat ${getCatClass(e.category)}">${e.category}</span></div>
     <button class="event-fav-btn${fav ? ' active' : ''}" data-fav-id="${e.id}" onclick="event.stopPropagation();toggleFavorite(${e.id})" style="margin-left:8px">${fav ? '<i class="ti ti-heart-filled"></i>' : '<i class="ti ti-heart"></i>'}</button>
   </div>`;
@@ -372,7 +373,7 @@ function renderListView(events) {
   // これからの分と終わった分が混ざるときだけ、境目に見出しを入れる
   const mixed = !isEnded(events[0]) && isEnded(events[events.length - 1]);
   const endedAt = mixed ? shown.findIndex(isEnded) : -1;
-  const html = shown.map((e, i) => (i === endedAt ? '<div class="ended-heading">終了したイベント</div>' : '') + render(e, i)).join('');
+  const html = shown.map((e, i) => (i === endedAt ? '<div class="ended-heading">終了したイベント</div>' : '') + render(e)).join('');
   const list = `<div class="${state.listMode === 'grid' ? 'events-grid' : 'events-list'}${mixed ? ' mixed' : ''}">${html}</div>`;
   return list + renderPager(pages, events.length, from, shown.length);
 }

@@ -23,6 +23,9 @@ $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 node "$scriptDir\merge-dupes.js" --write | Select-Object -Last 1 | ForEach-Object { Write-Log "merge-dupes: $_" }
 
 # ブログ自動生成 + はてなブログ投稿
+# 新しいイベントの公式ページの画像（フライヤーなど）を探す。失敗しても先へ進む
+node "$scriptDir\find-flyers.js" | Select-Object -Last 1 | ForEach-Object { Write-Log "find-flyers: $_" }
+
 & "$scriptDir\gen-blog.ps1"
 
 # 記事に関連する自社の楽天商品を用意する（1日60語ずつ、約3分。失敗しても前の結果で続ける）
@@ -58,7 +61,7 @@ try {
     Set-Location $PROJECT_ROOT
     $git = "C:\Program Files\Git\cmd\git.exe"
     # area / month は gen-pages.ps1 が作る都道府県別・月別の一覧ページ（2026-09-14 追加）
-    & $git add -A data/new-events.js data/new-blog-posts.js data/updates.js data/known-event-urls.json data/article-items data/item-keywords.json data/page-map.json data/lastmod.json _redirects events articles area month series genre today weekend sitemap.xml
+    & $git add -A data/flyers.js data/flyers-checked.json data/new-events.js data/new-blog-posts.js data/updates.js data/known-event-urls.json data/article-items data/item-keywords.json data/page-map.json data/lastmod.json _redirects events articles area month series genre today weekend sitemap.xml
     $today = Get-Date -Format "yyyy-MM-dd"
     & $git commit -m "auto update: $today"
     & $git push

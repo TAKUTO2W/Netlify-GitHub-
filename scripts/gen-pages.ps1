@@ -247,7 +247,7 @@ $pageTemplate = @'
     .meta { background: #141416; border: 1px solid #222; border-radius: 12px; padding: 18px 20px; margin-bottom: 24px; font-size: 14px; }
     .meta div { display: flex; gap: 10px; padding: 4px 0; }
     .meta dt { color: #777; min-width: 5.5em; font-weight: 700; }
-    .photo { margin: 0 0 20px; } .photo img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; background: #1a1a1d; } .photo figcaption { font-size: 11px; color: #888; margin-top: 4px; }
+    .photo { margin: 0 0 20px; } .photo img { display: block; max-width: 100%; max-height: 720px; height: auto; margin: 0 auto; border-radius: 12px; } .photo figcaption { font-size: 11px; color: #888; margin-top: 4px; }
     .content { font-size: 15px; }
     .content h2 { font-size: 17px; color: #fff; margin: 1.6em 0 .6em; padding-left: 10px; border-left: 3px solid #e8001d; }
     .content p { margin: 0 0 1em; }
@@ -458,13 +458,24 @@ function ItemList-JsonLd($name, $list) {
 $PH = $null
 $phRaw = [IO.File]::ReadAllText("$PROJECT_ROOT\data\photos.js", [Text.Encoding]::UTF8)
 if ($phRaw -match 'window\.EVENT_PHOTOS\s*=\s*(\{[\s\S]*\});') { $PH = $Matches[1] | ConvertFrom-Json }
+$FLY = $null
+if (Test-Path "$PROJECT_ROOT\data\flyers.js") {
+    $fRaw = [IO.File]::ReadAllText("$PROJECT_ROOT\data\flyers.js", [Text.Encoding]::UTF8)
+    if ($fRaw -match 'window\.EVENT_FLYERS\s*=\s*(\{[\s\S]*\});') { $FLY = $Matches[1] | ConvertFrom-Json }
+}
+# 公式ページのシェア用画像 → 本物の会場写真 の順。どちらも無ければ空（関係のない写真は出さない）
 function Get-EventPhoto($e) {
-    if ($e.PSObject.Properties['image'] -and $e.image) { return @{ src = "$SITE_URL/$($e.image)"; real = $true; cap = '' } }
+    if ($e.PSObject.Properties['image'] -and $e.image) { return @{ src = "$SITE_URL/$($e.image)"; og = "$SITE_URL/$($e.image)"; cap = '' } }
+    $f = if ($FLY) { $FLY.PSObject.Properties[[string]$e.id] }
+    if ($f -and $f.Value.img) { return @{ src = $f.Value.img; og = ''; cap = "画像: <a href=""$(Esc-Html $f.Value.page)"" target=""_blank"" rel=""noopener"">公式ページ（$(([uri]$f.Value.page).Host)）</a>" } }
     $n = ([string]$e.name).Normalize([Text.NormalizationForm]::FormKC)
-    $set = [string]$PH.cats.($e.category); if (-not $set) { $set = 'meet' }; $when = ''
-    foreach ($r in $PH.rules) { if ($n -match $r.pat) { $set = $r.set; if ($r.PSObject.Properties['when']) { $when = $r.when }; break } }
-    $keys = @($PH.sets.$set); $p = $PH.photos.($keys[[int]$e.id % $keys.Count])
-    return @{ src = $p.src.Replace('/330px-', '/960px-'); real = [bool]$when; cap = "$(if ($when) { $when } else { 'イメージ' })／写真: <a href=""$(Esc-Html $p.page)"" target=""_blank"" rel=""noopener"">$(Esc-Html $p.by)（$($p.lic)）</a>" }
+    foreach ($r in $PH.rules) {
+        if ($n -notmatch $r.pat) { continue }
+        if (-not $r.PSObject.Properties['when']) { return $null }
+        $keys = @($PH.sets.($r.set)); $p = $PH.photos.($keys[[int]$e.id % $keys.Count]); $src = $p.src.Replace('/330px-', '/960px-')
+        return @{ src = $src; og = $src; cap = "$($r.when)／写真: <a href=""$(Esc-Html $p.page)"" target=""_blank"" rel=""noopener"">$(Esc-Html $p.by)（$($p.lic)）</a>" }
+    }
+    return $null
 }
 # 正しい名前と違う字・略称で探されることが多い物（Search Console の言葉から。2027-01-02）。js/app.js の ALIASES と同じ
 $ALIASES = @(
@@ -521,7 +532,7 @@ foreach ($e in $events) {
     }
     $descText = Event-Desc $e $venue
     $photo = Get-EventPhoto $e
-    $script:ogImage = if ($photo.real) { $photo.src } else { '' }
+    $script:ogImage = if ($photo -and $photo.og) { $photo.og } else { '' }
 
     $ld = [ordered]@{
         "@context" = "https://schema.org"
@@ -541,7 +552,7 @@ foreach ($e in $events) {
             }
         }
         organizer  = [ordered]@{ "@type" = "Organization"; name = "CARJAM（掲載）"; url = $SITE_URL }
-        image      = @($(if ($photo.real) { $photo.src } else { "$SITE_URL/images/og-image.png" }))
+        image      = @($(if ($photo -and $photo.og) { $photo.og } else { "$SITE_URL/images/og-image.png" }))
         description = $descText
     }
     $address = Get-EventAddress $e
@@ -557,7 +568,7 @@ foreach ($e in $events) {
     if ($e.PSObject.Properties['fee'] -and $e.fee) { $shown = $shown -replace '入場・参加費は「[^」]*」。?', '' }
     $body = "<div class=""chip"">$(Esc-Html $e.category)</div>`n" +
         "<h1>$(Esc-Html $e.name)</h1>`n" +
-        "<figure class=""photo""><img src=""$(Esc-Html $photo.src)"" alt="""" width=""960"" height=""540"" onerror=""this.parentNode.remove()""><figcaption>$($photo.cap)</figcaption></figure>`n" +
+        $(if ($photo) { "<figure class=""photo""><img src=""$(Esc-Html $photo.src)"" alt=""$(Esc-Html $e.name)の画像"" onerror=""this.parentNode.remove()""><figcaption>$($photo.cap)</figcaption></figure>`n" }) +
         "<div class=""meta"">" +
         "<div><dt>開催日</dt><dd>$(Format-DateDow $e.date)$(if ($e.endDate -and $e.endDate -ne $e.date) { " 〜 " + (Format-DateDow $e.endDate) })</dd></div>" +
         $(if ($time) { "<div><dt>時間</dt><dd>$time</dd></div>" }) +
