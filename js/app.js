@@ -94,11 +94,13 @@ function matchesFilters(e, skipPrefecture) {
 function searchNorm(s) {
   return s.normalize('NFKC').toLowerCase().trim().replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
 }
+// 正しい名前と違う字・略称でも見つかるように（gen-pages.ps1 の $ALIASES と同じ）
+const ALIASES = [[/哥麿会/, '歌麿会'], [/UNION ?杯/i, 'ユニオン杯'], [/東京オートサロン/, 'TAS'], [/大阪オートメッセ/, 'OAM'], [/BUFFALO ?RUN/i, 'バッファローラン'], [/Cross ?Five/i, 'クロスファイブ'], [/痛車天国/, '痛天'], [/AUTOMOBILE ?COUNCIL/i, 'オートモビルカウンシル'], [/ノスタルジック2デイズ/, 'ノスタルジックツーデイズ'], [/USDM ?JAM/i, 'USDMジャム']];
 const searchCache = new Map();
 function searchText(e) {
   if (!searchCache.has(e.id)) {
     const [y, m, d] = e.date.split('-').map(Number);
-    searchCache.set(e.id, searchNorm([e.name, e.prefecture, e.region, e.venue, getAddress(e), e.category, e.category === 'クラシックカー' ? '旧車' : '', e.description, `${y}年${m}月${d}日`].join(' ')));
+    searchCache.set(e.id, searchNorm([e.name, (e.aka || []).join(' '), ALIASES.filter(a => a[0].test(e.name)).map(a => a[1]).join(' '), e.prefecture, e.region, e.venue, getAddress(e), e.category, e.category === 'クラシックカー' ? '旧車' : '', e.description, `${y}年${m}月${d}日`].join(' ')));
   }
   return searchCache.get(e.id);
 }
@@ -261,8 +263,57 @@ document.getElementById('modal').addEventListener('click', e => {
 });
 document.getElementById('modal-close').addEventListener('click', () => document.getElementById('modal').classList.remove('open'));
 
+// ===== 写真 =====
+// data/photos.js の決まりで1枚選ぶ。real が付かない物はジャンルの「イメージ」。gen-pages.ps1 の Get-EventPhoto と同じ決まり
+function photoRule(e) {
+  const P = window.EVENT_PHOTOS;
+  if (!P) return null;
+  const n = e.name.normalize('NFKC');
+  const rule = P.rules.find(r => (r.re || (r.re = new RegExp(r.pat, 'i'))).test(n));
+  return rule || { set: P.cats[e.category] || 'meet' };
+}
+// i は一覧の中の順番。渡すと、隣どうしで同じ写真が続かない
+function eventPhoto(e, i = e.id) {
+  if (e.image) return { src: e.image, real: true };
+  const rule = photoRule(e);
+  if (!rule) return null;
+  const keys = EVENT_PHOTOS.sets[rule.set];
+  return { ...EVENT_PHOTOS.photos[keys[i % keys.length]], real: !!rule.when, when: rule.when || '' };
+}
+function renderThumb(e, i) {
+  const p = eventPhoto(e, i);
+  return p ? `<div class="event-thumb"><img src="${p.src}" alt="" loading="lazy" onerror="this.parentNode.remove()">${p.real ? '' : '<span>イメージ</span>'}</div>` : '';
+}
+// イベント一覧の上の横バナー。これから開かれる大きい催しを近い順に5つ
+function renderBigEvents() {
+  const box = document.getElementById('big-events');
+  if (!box || !window.EVENT_PHOTOS) return;
+  const seen = new Set();
+  const list = EVENTS_DATA.filter(e => !isEnded(e) && !e.name.startsWith('【中止】')).sort((a, b) => a.date < b.date ? -1 : 1)
+    .filter(e => { const r = photoRule(e); return r.big && !seen.has(r.pat + e.date.slice(0, 7)) && seen.add(r.pat + e.date.slice(0, 7)); }).slice(0, 5);
+  if (!list.length) return;
+  const n = new Date(), today = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
+  box.querySelector('.big-track').innerHTML = list.map(e => {
+    const p = eventPhoto(e), left = Math.round((Date.parse(e.date) - today) / 864e5);
+    const big = p.src.replace('/330px-', '/960px-');
+    return `<a class="big-card" href="events/${e.id}.html">
+      <img src="${big}" alt="" loading="lazy" onerror="this.remove()">
+      <div class="big-body">
+        <span class="big-left">${left > 0 ? `あと${left}日` : '開催中'}</span>
+        <div class="big-name">${e.name.split(/[｜|]/)[0]}</div>
+        <div class="big-date">${formatDateRange(e.date, e.endDate)}</div>
+        <div class="big-place">${e.venue.startsWith(e.prefecture) ? e.venue : e.prefecture + ' ' + e.venue}</div>
+      </div>
+      <span class="big-credit">${p.when || 'イメージ'}${p.by ? '／写真 ' + p.by.replace(/</g, '&lt;') : ''}</span>
+    </a>`;
+  }).join('');
+  box.hidden = false;
+  const track = box.querySelector('.big-track');
+  box.querySelectorAll('.big-arrow').forEach(b => b.onclick = () => track.scrollBy({ left: Number(b.dataset.dir) * (track.firstElementChild.offsetWidth + 14), behavior: 'smooth' }));
+}
+
 // ===== RENDER CARD =====
-function renderEventCard(e) {
+function renderEventCard(e, i) {
   const fav = isFavorite(e.id);
   return `<div class="event-card${e.featured ? ' featured' : ''}${isEnded(e) ? ' ended' : ''}" onclick="openModal(EVENTS_DATA.find(x=>x.id===${e.id}))">
     <div class="event-card-body">
@@ -271,21 +322,26 @@ function renderEventCard(e) {
         ${e.featured ? '<span class="event-featured-badge">★ 注目</span>' : ''}
         <button class="event-fav-btn${fav ? ' active' : ''}" data-fav-id="${e.id}" onclick="event.stopPropagation();toggleFavorite(${e.id})">${fav ? '<i class="ti ti-heart-filled"></i>' : '<i class="ti ti-heart"></i>'}</button>
       </div>
-      <div class="event-name">${e.name}</div>
-      <div class="event-desc">${e.description}</div>
+      <div class="event-main">
+        <div class="event-main-text">
+          <div class="event-date-range">${formatDateRange(e.date, e.endDate)}${getTime(e) ? ` <span class="event-time">${getTime(e)}</span>` : ''}</div>
+          <div class="event-name">${e.name}</div>
+        </div>
+        ${renderThumb(e, i)}
+      </div>
       <div class="event-meta">
         <div class="event-meta-row"><i class="ti ti-map-pin event-meta-icon"></i>${e.prefecture} / ${e.venue}</div>
         ${renderPlace(e)}
       </div>
     </div>
     <div class="event-actions">
-      <div class="event-date-range">${formatDateRange(e.date, e.endDate)}${getTime(e) ? ` <span class="event-time">${getTime(e)}</span>` : ''}</div>
-      ${e.url ? `<a href="${e.url}" target="_blank" class="event-link" onclick="event.stopPropagation()"><i class="ti ti-external-link"></i>イベント詳細</a>` : '<span class="event-link" style="opacity:0.3"><i class="ti ti-info-circle"></i>詳細なし</span>'}
+      <a href="events/${e.id}.html" class="event-link" onclick="event.stopPropagation()"><i class="ti ti-file-text"></i>会場・時間など</a>
+      ${e.url ? `<a href="${e.url}" target="_blank" class="event-link" onclick="event.stopPropagation()"><i class="ti ti-external-link"></i>公式・元の案内</a>` : '<span class="event-link" style="opacity:0.3"><i class="ti ti-info-circle"></i>詳細なし</span>'}
     </div>
   </div>`;
 }
 
-function renderEventListItem(e) {
+function renderEventListItem(e, i) {
   const d = new Date(e.date);
   const fav = isFavorite(e.id);
   return `<div class="event-card-list${e.featured ? ' featured' : ''}${isEnded(e) ? ' ended' : ''}" onclick="openModal(EVENTS_DATA.find(x=>x.id===${e.id}))">
@@ -299,6 +355,7 @@ function renderEventListItem(e) {
       <div class="event-list-meta"><i class="ti ti-map-pin" style="font-size:11px;margin-right:4px"></i>${e.prefecture} ${e.venue}</div>
       ${renderPlace(e)}
     </div>
+    ${renderThumb(e, i)}
     <div class="event-list-cat"><span class="event-cat ${getCatClass(e.category)}">${e.category}</span></div>
     <button class="event-fav-btn${fav ? ' active' : ''}" data-fav-id="${e.id}" onclick="event.stopPropagation();toggleFavorite(${e.id})" style="margin-left:8px">${fav ? '<i class="ti ti-heart-filled"></i>' : '<i class="ti ti-heart"></i>'}</button>
   </div>`;
@@ -315,7 +372,7 @@ function renderListView(events) {
   // これからの分と終わった分が混ざるときだけ、境目に見出しを入れる
   const mixed = !isEnded(events[0]) && isEnded(events[events.length - 1]);
   const endedAt = mixed ? shown.findIndex(isEnded) : -1;
-  const html = shown.map((e, i) => (i === endedAt ? '<div class="ended-heading">終了したイベント</div>' : '') + render(e)).join('');
+  const html = shown.map((e, i) => (i === endedAt ? '<div class="ended-heading">終了したイベント</div>' : '') + render(e, i)).join('');
   const list = `<div class="${state.listMode === 'grid' ? 'events-grid' : 'events-list'}${mixed ? ' mixed' : ''}">${html}</div>`;
   return list + renderPager(pages, events.length, from, shown.length);
 }
@@ -783,6 +840,7 @@ function renderUpdateBanner() {
 })();
 
 renderStats();
+renderBigEvents();
 buildPrefectureOptions();
 renderTicker();
 renderQuickSection();

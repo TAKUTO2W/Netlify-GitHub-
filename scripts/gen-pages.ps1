@@ -229,7 +229,7 @@ $pageTemplate = @'
   <meta property="og:description" content="{{DESC}}">
   <meta property="og:type" content="article">
   <meta property="og:url" content="{{CANONICAL}}">
-  <meta property="og:image" content="https://carjam-usdm.netlify.app/images/og-image.png">
+  <meta property="og:image" content="{{OGIMAGE}}">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="../images/favicon.svg">
   <script type="application/ld+json">{{JSONLD}}</script>
@@ -247,6 +247,7 @@ $pageTemplate = @'
     .meta { background: #141416; border: 1px solid #222; border-radius: 12px; padding: 18px 20px; margin-bottom: 24px; font-size: 14px; }
     .meta div { display: flex; gap: 10px; padding: 4px 0; }
     .meta dt { color: #777; min-width: 5.5em; font-weight: 700; }
+    .photo { margin: 0 0 20px; } .photo img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; background: #1a1a1d; } .photo figcaption { font-size: 11px; color: #888; margin-top: 4px; }
     .content { font-size: 15px; }
     .content h2 { font-size: 17px; color: #fff; margin: 1.6em 0 .6em; padding-left: 10px; border-left: 3px solid #e8001d; }
     .content p { margin: 0 0 1em; }
@@ -309,7 +310,20 @@ function New-Page($title, $desc, $canonical, $jsonLd, $body, $outPath, $core, $f
         Replace("{{DESC}}", (Esc-Html $desc)).
         Replace("{{CANONICAL}}", $canonical).
         Replace("{{JSONLD}}", $jsonLd).
-        Replace("{{BODY}}", $body)
+        Replace("{{BODY}}", $body).
+        Replace("{{OGIMAGE}}", $(if ($script:ogImage) { $script:ogImage } else { "$SITE_URL/images/og-image.png" }))
+    # 同じページを2つの住所で指さない（index.html を付けない形にそろえる）
+    $html = $html.Replace('../index.html"', '../"').Replace('/index.html"', '/"').Replace('href="index.html"', 'href="./"')
+    # パンくず（検索結果に「CARJAM › 愛知県のイベント」の形で出るための印）
+    if ($canonical -match '/(events|area|month|genre|series|articles)/([^/]+)\.html$') {
+        $hub = @{ events = @('イベント一覧', '/'); area = @('都道府県から探す', '/area/'); month = @('都道府県から探す', '/area/'); genre = @('ジャンルから探す', '/genre/'); series = @('ジャンルから探す', '/genre/'); articles = @('ブログ', '/blog.html') }[$Matches[1]]
+        $short = ($title -replace '\s*[|｜]\s*CARJAM.*$', '')
+        $steps = @(,@('CARJAM', '/')); if ($hub[1] -ne '/') { $steps += ,$hub }
+        $i = 0; $items = @($steps | ForEach-Object { $i++; [ordered]@{ "@type" = "ListItem"; position = $i; name = $_[0]; item = "$SITE_URL$($_[1])" } })
+        $items += [ordered]@{ "@type" = "ListItem"; position = $i + 1; name = $short; item = $canonical }
+        $bc = [ordered]@{ "@context" = "https://schema.org"; "@type" = "BreadcrumbList"; itemListElement = $items } | ConvertTo-Json -Depth 5 -Compress
+        $html = $html.Replace("  <style>`n    * {", "  <script type=""application/ld+json"">$bc</script>`n  <style>`n    * {").Replace("  <style>`r`n    * {", "  <script type=""application/ld+json"">$bc</script>`r`n  <style>`r`n    * {")
+    }
     [IO.File]::WriteAllText($outPath, $html, $utf8NoBom)
 }
 
@@ -440,10 +454,37 @@ function ItemList-JsonLd($name, $list) {
 # イベントページ
 # ---------------------------------------------------
 # 検索結果に出る説明文。日時・会場・料金など、分かっていることを先に書く
+# 写真（js/app.js の eventPhoto と同じ決まり。data/photos.js を読む）
+$PH = $null
+$phRaw = [IO.File]::ReadAllText("$PROJECT_ROOT\data\photos.js", [Text.Encoding]::UTF8)
+if ($phRaw -match 'window\.EVENT_PHOTOS\s*=\s*(\{[\s\S]*\});') { $PH = $Matches[1] | ConvertFrom-Json }
+function Get-EventPhoto($e) {
+    if ($e.PSObject.Properties['image'] -and $e.image) { return @{ src = "$SITE_URL/$($e.image)"; real = $true; cap = '' } }
+    $n = ([string]$e.name).Normalize([Text.NormalizationForm]::FormKC)
+    $set = [string]$PH.cats.($e.category); if (-not $set) { $set = 'meet' }; $when = ''
+    foreach ($r in $PH.rules) { if ($n -match $r.pat) { $set = $r.set; if ($r.PSObject.Properties['when']) { $when = $r.when }; break } }
+    $keys = @($PH.sets.$set); $p = $PH.photos.($keys[[int]$e.id % $keys.Count])
+    return @{ src = $p.src.Replace('/330px-', '/960px-'); real = [bool]$when; cap = "$(if ($when) { $when } else { 'イメージ' })／写真: <a href=""$(Esc-Html $p.page)"" target=""_blank"" rel=""noopener"">$(Esc-Html $p.by)（$($p.lic)）</a>" }
+}
+# 正しい名前と違う字・略称で探されることが多い物（Search Console の言葉から。2027-01-02）。js/app.js の ALIASES と同じ
+$ALIASES = @(
+    @('哥麿会', '歌麿会'), @('UNION ?杯', 'ユニオン杯'), @('東京オートサロン', 'TAS'), @('大阪オートメッセ', 'OAM'), @('BUFFALO ?RUN', 'バッファローラン'),
+    @('Cross ?Five', 'クロスファイブ'), @('痛車天国', '痛天'), @('AUTOMOBILE ?COUNCIL', 'オートモビルカウンシル'), @('ノスタルジック2デイズ', 'ノスタルジックツーデイズ'), @('USDM ?JAM', 'USDMジャム')
+)
+function Get-Alias($e) {
+    $n = ([string]$e.name).Normalize([Text.NormalizationForm]::FormKC)
+    foreach ($a in $ALIASES) {
+        if ($n -notmatch $a[0] -or $n -match [regex]::Escape($a[1])) { continue }
+        if ($a[1] -match '^[A-Z]{3}$') { return "$($a[1])$($e.date.Substring(0, 4))" }
+        return $a[1]
+    }
+    return ""
+}
 function Event-Desc($e, $venue) {
     $end = if ($e.endDate) { $e.endDate } else { $e.date }
     $nm = ([string]$e.name) -replace '[|｜].*$', ''
     if ($e.PSObject.Properties['aka'] -and $e.aka -and ([string]@($e.aka)[0]).Length -le 20) { $nm += "（$(@($e.aka)[0])）" }
+    elseif (Get-Alias $e) { $nm += "（$(Get-Alias $e)）" }
     $t = Get-EventTime $e
     if (-not $t -and $e.PSObject.Properties['hours'] -and $e.hours) { $t = [string]$e.hours }
     $when = (Format-DateDow $e.date) + $(if ($end -ne $e.date) { "〜" + (Format-DateDow $end) })
@@ -464,13 +505,23 @@ foreach ($e in $events) {
     $placeName = if ($venue) { $venue } else { $e.prefecture }
 
     # 検索結果で切れないよう、題名は60字までに収める
-    $title = "$($e.name)（$dateJp・$($e.prefecture)）| CARJAM"
+    # 探される別の書き方を名前の後ろに、ページに載っている中身（時間・駐車場・料金）を題名の後ろに入れる
+    $alias = Get-Alias $e
+    $nameT = ([string]$e.name) + $(if ($alias) { "（$alias）" })
+    $title = "$nameT（$dateJp・$($e.prefecture)）| CARJAM"
+    $has = @(@('時間', $(if (Get-EventTime $e) { 1 } elseif ($e.PSObject.Properties['hours']) { $e.hours })), @('駐車場', $(if ($e.PSObject.Properties['parking']) { $e.parking })), @('料金', $(if ($e.PSObject.Properties['fee']) { $e.fee })) | Where-Object { $_[1] } | ForEach-Object { $_[0] })
+    if ($has.Count -and ($e.endDate + $e.date) -and $(if ($e.endDate) { $e.endDate } else { $e.date }) -ge $todayStr) {
+        $t2 = "$nameT（$dateJp・$($e.prefecture)）$($has -join '・') | CARJAM"
+        if ($t2.Length -le 60) { $title = $t2 }
+    }
     if ($title.Length -gt 60) {
         $tail = "（$($e.date.Replace('-', '/')) $($e.prefecture)）"
         $room = 60 - $tail.Length
-        $title = $(if ($e.name.Length -gt $room) { $e.name.Substring(0, $room - 1) + "…" } else { $e.name }) + $tail
+        $title = $(if ($nameT.Length -gt $room) { $nameT.Substring(0, $room - 1) + "…" } else { $nameT }) + $tail
     }
     $descText = Event-Desc $e $venue
+    $photo = Get-EventPhoto $e
+    $script:ogImage = if ($photo.real) { $photo.src } else { '' }
 
     $ld = [ordered]@{
         "@context" = "https://schema.org"
@@ -490,7 +541,7 @@ foreach ($e in $events) {
             }
         }
         organizer  = [ordered]@{ "@type" = "Organization"; name = "CARJAM（掲載）"; url = $SITE_URL }
-        image      = @("$SITE_URL/images/og-image.png")
+        image      = @($(if ($photo.real) { $photo.src } else { "$SITE_URL/images/og-image.png" }))
         description = $descText
     }
     $address = Get-EventAddress $e
@@ -506,6 +557,7 @@ foreach ($e in $events) {
     if ($e.PSObject.Properties['fee'] -and $e.fee) { $shown = $shown -replace '入場・参加費は「[^」]*」。?', '' }
     $body = "<div class=""chip"">$(Esc-Html $e.category)</div>`n" +
         "<h1>$(Esc-Html $e.name)</h1>`n" +
+        "<figure class=""photo""><img src=""$(Esc-Html $photo.src)"" alt="""" width=""960"" height=""540"" onerror=""this.parentNode.remove()""><figcaption>$($photo.cap)</figcaption></figure>`n" +
         "<div class=""meta"">" +
         "<div><dt>開催日</dt><dd>$(Format-DateDow $e.date)$(if ($e.endDate -and $e.endDate -ne $e.date) { " 〜 " + (Format-DateDow $e.endDate) })</dd></div>" +
         $(if ($time) { "<div><dt>時間</dt><dd>$time</dd></div>" }) +
@@ -514,7 +566,7 @@ foreach ($e in $events) {
         $(if ($address -or $mapUrl) { "<div><dt>住所</dt><dd>$(Esc-Html $address)$(Map-LinkHtml $mapUrl)</dd></div>" }) +
         $(foreach ($pair in @(@("hours","開催時間"), @("fee","料金"), @("parking","駐車場"), @("access","行き方"), @("rain","雨の日"), @("note","ご注意"))) { if ($e.PSObject.Properties[$pair[0]] -and $e.($pair[0])) { "<div><dt>$($pair[1])</dt><dd>$(Esc-Html $e.($pair[0]))</dd></div>" } }) +
         "</div>`n" +
-        $(if ($e.PSObject.Properties['aka'] -and $e.aka) { "<div class=""tags"">別の書き方: $(Esc-Html (@($e.aka) -join ' / '))</div>`n" }) +
+        $(if ($e.PSObject.Properties['aka'] -and $e.aka) { "<div class=""tags"">別の書き方: $(Esc-Html ((@($e.aka) + @($alias) | Where-Object { $_ }) -join ' / '))</div>`n" } elseif ($alias) { "<div class=""tags"">別の書き方: $(Esc-Html $alias)</div>`n" }) +
         $(if ($shown) { "<div class=""content""><p>$(Esc-Html $shown)</p></div>`n" }) +
         $(if ($e.url) { "<a class=""btn"" href=""$(Esc-Html $e.url)"" target=""_blank"" rel=""noopener"">イベント公式情報を見る</a>" }) +
         "<a class=""btn ghost"" href=""../index.html"">CARJAMで他のイベントを探す</a>" +
@@ -524,6 +576,7 @@ foreach ($e in $events) {
     New-Page $title $descText $canonical $jsonLd $body "$PROJECT_ROOT\events\$($e.id).html" $coreText $e.date
     $eventUrls += $canonical
 }
+$script:ogImage = ''
 
 # ---------------------------------------------------
 # 一覧ページ（都道府県別 /area/ ・ 月別 /month/ ・ 都道府県の索引 /area/index.html）
@@ -917,5 +970,16 @@ foreach ($u in ($hubUrls + $eventUrls + $articleUrls)) {
 [IO.File]::WriteAllText($LASTMOD_FILE, ($used | ConvertTo-Json), $utf8NoBom)
 [void]$sb.AppendLine('</urlset>')
 [IO.File]::WriteAllText("$PROJECT_ROOT\sitemap.xml", $sb.ToString(), $utf8NoBom)
+
+# 「.html なし」の住所で来た人と検索を「.html あり」へまとめる（2027-01-02）。毎回この印から下を作り直す
+$mark = "# --- ここから下は gen-pages.ps1 が作る（.html なし → あり）---"
+$redir = [IO.File]::ReadAllText("$PROJECT_ROOT\_redirects", [Text.Encoding]::UTF8).Replace("`r`n", "`n")
+$at = $redir.IndexOf($mark); if ($at -ge 0) {
+    # merge-dupes.js は末尾に足すので、印より後ろに足された消したページの分は上へ残す
+    $extra = @($redir.Substring($at).Split("`n") | Where-Object { $_ -match ' 301$' })
+    $redir = $redir.Substring(0, $at).TrimEnd("`n") + "`n" + $(if ($extra.Count) { ($extra -join "`n") + "`n" })
+}
+$lines = @(@("$SITE_URL/blog.html", "$SITE_URL/submit.html", "$SITE_URL/sponsor.html", "$SITE_URL/contact.html", "$SITE_URL/privacy.html") + $hubUrls + $eventUrls + $articleUrls | Where-Object { $_ -match '\.html$' } | ForEach-Object { $q = $_.Substring($SITE_URL.Length); "$($q -replace '\.html$', '') $q 301!" } | Select-Object -Unique)
+[IO.File]::WriteAllText("$PROJECT_ROOT\_redirects", $redir.TrimEnd("`n") + "`n$mark`n" + ($lines -join "`n") + "`n", $utf8NoBom)
 
 Write-Log "gen-pages: 完了（イベント $($eventUrls.Count) / 一覧 $($hubUrls.Count) / 記事 $($articleUrls.Count) / sitemap $($staticUrls.Count + $hubUrls.Count + $eventUrls.Count + $articleUrls.Count) URL）"

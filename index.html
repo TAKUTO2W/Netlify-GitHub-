@@ -43,7 +43,7 @@
 
 <!-- NAV -->
 <nav class="nav">
-  <a class="nav-logo" href="index.html">
+  <a class="nav-logo" href="./">
     <div class="nav-logo-mark">CJ</div>
     <div>
       <div class="nav-logo-text">CARJAM</div>
@@ -51,7 +51,7 @@
     </div>
   </a>
 
-  <div class="site-switch"><a href="index.html" class="active" aria-current="page"><i class="ti ti-map-pin"></i>日本</a><a href="world/"><i class="ti ti-world"></i>世界</a></div>
+  <div class="site-switch"><a href="./" class="active" aria-current="page"><i class="ti ti-map-pin"></i>日本</a><a href="world/"><i class="ti ti-world"></i>世界</a></div>
   <div class="nav-tabs">
     <button class="nav-tab active" data-view="list"><i class="ti ti-list"></i> イベント一覧</button>
     <button class="nav-tab" data-view="calendar"><i class="ti ti-calendar"></i> カレンダー</button>
@@ -69,7 +69,7 @@
 
 <!-- MAIN -->
 <main class="main">
-  <div class="site-switch site-switch-sp"><a href="index.html" class="active" aria-current="page"><i class="ti ti-map-pin"></i>日本</a><a href="world/"><i class="ti ti-world"></i>世界</a></div>
+  <div class="site-switch site-switch-sp"><a href="./" class="active" aria-current="page"><i class="ti ti-map-pin"></i>日本</a><a href="world/"><i class="ti ti-world"></i>世界</a></div>
 
   <!-- HERO -->
   <div class="hero">
@@ -321,6 +321,12 @@
     <a href="today/">今日のイベント</a><a href="weekend/">今週末のイベント</a><a href="area/">都道府県から探す</a><a href="genre/">ジャンルから探す</a>
   </nav>
 
+  <!-- 大きいイベントの横バナー（中身は app.js の renderBigEvents） -->
+  <section class="big-events" id="big-events" hidden aria-label="注目の大型イベント">
+    <div class="big-head"><h2>注目の大型イベント</h2><button type="button" class="big-arrow" data-dir="-1" aria-label="前へ"><i class="ti ti-chevron-left"></i></button><button type="button" class="big-arrow" data-dir="1" aria-label="次へ"><i class="ti ti-chevron-right"></i></button></div>
+    <div class="big-track"></div>
+  </section>
+
   <!-- 今月 QUICK SECTION -->
   <div class="section" style="padding-bottom:0" id="quick-section">
     <div class="quick-box" id="month-box">
@@ -458,7 +464,7 @@
     <div>
       <div class="footer-section-title">コンテンツ</div>
       <div class="footer-link-list">
-        <a class="footer-link" href="area/index.html"><i class="ti ti-map-pin" style="font-size:13px"></i>都道府県から探す</a>
+        <a class="footer-link" href="area/"><i class="ti ti-map-pin" style="font-size:13px"></i>都道府県から探す</a>
         <a class="footer-link" href="blog.html"><i class="ti ti-tool" style="font-size:13px"></i>カスタム情報</a>
         <a class="footer-link" href="blog.html"><i class="ti ti-alert-triangle" style="font-size:13px"></i>車のトラブル解消</a>
         <a class="footer-link" href="submit.html"><i class="ti ti-circle-plus" style="font-size:13px"></i>イベント掲載申請</a>
@@ -484,6 +490,7 @@
     <div class="footer-bottom-right">
       <a href="https://usdm.jp/" target="_blank" class="footer-link">株式会社USDM 公式HP</a>
       <a href="privacy.html" class="footer-link">プライバシーポリシー</a>
+      <a href="photos.html" class="footer-link">写真の出典</a>
       <a href="contact.html" class="footer-link">お問い合わせ</a>
     </div>
   </div>
@@ -593,6 +600,7 @@
 <script src="data/new-events.js"></script>
 <script src="data/new-blog-posts.js"></script>
 <script src="data/updates.js"></script>
+<script src="data/photos.js"></script>
 <script src="data/venue-address.js"></script>
 <script src="js/events-data.js"></script>
 <script src="js/app.js"></script>
