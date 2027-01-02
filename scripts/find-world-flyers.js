@@ -17,7 +17,7 @@ const size = b => {
   return [0, 0];
 };
 (async () => {
-  const list = [...new Set(window.WORLD_EVENTS.slice().sort((a, b) => a.date < b.date ? 1 : -1).map(e => e.url))].filter(u => u && !(u in F)); let i = 0, ok = 0, ng = {};
+  const list = [...new Set(window.WORLD_EVENTS.slice().sort((a, b) => a.date < b.date ? 1 : -1).map(e => e.url))].filter(u => u && !(u in F) && !/web\.archive\.org|wikipedia\.org|classicshowsuk|semanalclasico|agenda-automobile/.test(u)); /* 後ろの5つは催しごとの画像が無い */ let i = 0, ok = 0, ng = {};
   const save = () => fs.writeFileSync(OUT, '// 世界ページの画像（公式ページのシェア用画像のアドレス。scripts/find-world-flyers.js が書く）\nwindow.WORLD_FLYERS = ' + JSON.stringify(F).replace(/","/g, '",\n"') + ';\n');
   const work = async () => { while (i < list.length) {
     const u = list[i++]; F[u] = '';
