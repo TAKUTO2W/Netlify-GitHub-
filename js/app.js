@@ -286,13 +286,13 @@ function renderThumb(e) {
   const img = `<img src="${escAttr(p.src)}" alt="${escAttr(e.name)}の画像" loading="lazy" onerror="this.parentNode.remove()">`;
   return p.page ? `<a class="event-thumb" href="${escAttr(p.page)}" target="_blank" rel="noopener" title="${escAttr(p.label)}" onclick="event.stopPropagation()">${img}</a>` : `<div class="event-thumb">${img}</div>`;
 }
-// イベント一覧の上の横バナー。これから開かれる大きい催しのうち、画像がある物を近い順に5つ
+// イベント一覧の上の横バナー。これから開かれる大きい催しのうち、画像がある物を近い順に15まで
 function renderBigEvents() {
   const box = document.getElementById('big-events');
   if (!box || !window.EVENT_PHOTOS) return;
   const seen = new Set();
   const list = EVENTS_DATA.filter(e => !isEnded(e) && !e.name.startsWith('【中止】') && bigRule(e) && eventPhoto(e)).sort((a, b) => a.date < b.date ? -1 : 1)
-    .filter(e => { const k = bigRule(e).pat + e.date.slice(0, 7); return !seen.has(k) && seen.add(k); }).slice(0, 5);
+    .filter(e => { const k = bigRule(e).pat + e.date.slice(0, 7); return !seen.has(k) && seen.add(k); }).slice(0, 15);
   if (!list.length) return;
   const n = new Date(), today = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
   box.querySelector('.big-track').innerHTML = list.map(e => {
@@ -310,7 +310,15 @@ function renderBigEvents() {
   }).join('');
   box.hidden = false;
   const track = box.querySelector('.big-track');
-  box.querySelectorAll('.big-arrow').forEach(b => b.onclick = () => track.scrollBy({ left: Number(b.dataset.dir) * (track.firstElementChild.offsetWidth + 14), behavior: 'smooth' }));
+  let aim = null, timer; // 動いている途中に続けて押しても、押した数だけ進む
+  box.querySelectorAll('.big-arrow').forEach(b => b.onclick = () => {
+    // 見えている枚数ぶん送る。最後まで行ったら先頭へ、先頭で左なら最後へ
+    const w = track.firstElementChild.offsetWidth + 14, dir = Number(b.dataset.dir), end = track.scrollWidth - track.clientWidth;
+    const now = aim ?? track.scrollLeft, step = Math.max(1, Math.floor((track.clientWidth + 14) / w)) * w;
+    const to = dir > 0 ? (now >= end - 5 ? 0 : Math.min(end, now + step)) : (now <= 5 ? end : Math.max(0, now - step));
+    aim = to; clearTimeout(timer); timer = setTimeout(() => { aim = null; }, 900);
+    track.scrollTo({ left: to, behavior: 'smooth' });
+  });
 }
 
 // ===== RENDER CARD =====

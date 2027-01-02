@@ -129,6 +129,38 @@ window.EVENT_PHOTOS = {
   {
    "pat": "東京オートサロン|JAPAN MOBILITY SHOW|ジャパンモビリティショー|鈴鹿サーキット.*感謝|STREET CAR NATIONALS|YOKOHAMA HOT ROD",
    "big": 1
+  },
+  {
+   "pat": "オキナワモーターショー",
+   "big": 1
+  },
+  {
+   "pat": "広島輸入車ショウ",
+   "big": 1
+  },
+  {
+   "pat": "Red Bull Tokyo Drift",
+   "big": 1
+  },
+  {
+   "pat": "F1日本グランプリ",
+   "big": 1
+  },
+  {
+   "pat": "日産祭",
+   "big": 1
+  },
+  {
+   "pat": "FIELDSTYLE",
+   "big": 1
+  },
+  {
+   "pat": "Cross Five",
+   "big": 1
+  },
+  {
+   "pat": "BMW MOTORRAD DAYS",
+   "big": 1
   }
  ]
 };
