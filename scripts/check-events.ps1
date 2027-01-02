@@ -1125,7 +1125,8 @@ foreach ($ev in $discoveredEvents) {
 $updatedExisting = @()
 foreach ($ev in $existingNewEvents) {
     $src = if ($ev.PSObject.Properties['source']) { $ev.source } else { "" }
-    $ev.category = Get-CategoryFromName $ev.name $src
+    # 過去分の記録（2023〜2025年、2027-01-02 追加）は、集めた時の分類のままにする
+    if ($src -ne "archive") { $ev.category = Get-CategoryFromName $ev.name $src }
     # description フィールドが無い古いレコードには空文字を用意（値があるものは触らない）
     if (-not $ev.PSObject.Properties['description']) {
         $ev | Add-Member -NotePropertyName description -NotePropertyValue "" -Force
