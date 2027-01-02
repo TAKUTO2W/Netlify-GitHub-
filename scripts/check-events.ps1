@@ -806,6 +806,18 @@ try {
         Start-Sleep -Milliseconds 400
     }
 
+    # 一覧には約60件しか出ず、先の日程（WEKFEST など）を取りこぼしていたので、サイトマップの新しい200件も見る（2027-01-02）
+    try {
+        $smIdx = (Invoke-WebRequest -Uri "https://dupcar-event.com/sitemap.xml" -UseBasicParsing -TimeoutSec 20 -Headers @{ "User-Agent"=$dupUA }).Content
+        $smFiles = @([regex]::Matches($smIdx, 'https://dupcar-event\.com/event-sitemap\d*\.xml') | ForEach-Object { $_.Value } | Select-Object -Last 2)
+        $smUrls = @(foreach ($sf in $smFiles) {
+            $smBody = (Invoke-WebRequest -Uri $sf -UseBasicParsing -TimeoutSec 30 -Headers @{ "User-Agent"=$dupUA }).Content
+            [regex]::Matches($smBody, 'https://dupcar-event\.com/event/\d+') | ForEach-Object { $_.Value }
+        })
+        foreach ($u in ($smUrls | Select-Object -Last 200)) { if (-not $dupSeen.ContainsKey($u)) { $dupSeen[$u] = $true; $dupUrls.Add($u) } }
+        Write-Log "dupcar-event.com: 一覧とサイトマップで $($dupUrls.Count) 件を確認"
+    } catch { Write-Log "dupcar-event.com サイトマップ エラー: $_" }
+
     $today_dup = (Get-Date).Date
     foreach ($eurl in $dupUrls) {
         if ($eurl -in $knownUrls) { continue }

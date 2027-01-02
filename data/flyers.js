@@ -71,4 +71,7 @@ window.EVENT_FLYERS = {"883":{"img":"https://www.carpenterssundayjam.com/bdflash
 "2840":{"img":"https://cdn.snsimg.carview.co.jp/minkara/eventcalendar/000/000/091/164/91164.jpg","page":"https://minkara.carview.co.jp/calendar/91164/"},
 "2884":{"img":"https://cdn.snsimg.carview.co.jp/minkara/eventcalendar/000/000/091/191/91191.jpg","page":"https://minkara.carview.co.jp/calendar/91191/"},
 "2995":{"img":"https://cdn.snsimg.carview.co.jp/minkara/eventcalendar/000/000/090/611/90611.jpg","page":"https://minkara.carview.co.jp/calendar/90611/"},
-"2997":{"img":"https://cdn.snsimg.carview.co.jp/minkara/eventcalendar/000/000/091/118/91118.jpg","page":"https://minkara.carview.co.jp/calendar/91118/"}};
+"2997":{"img":"https://cdn.snsimg.carview.co.jp/minkara/eventcalendar/000/000/091/118/91118.jpg","page":"https://minkara.carview.co.jp/calendar/91118/"},
+"4224":{"img":"https://cdn.snsimg.carview.co.jp/minkara/eventcalendar/000/000/091/192/91192.jpg","page":"https://minkara.carview.co.jp/calendar/91192/"},
+"4228":{"img":"https://cdn.snsimg.carview.co.jp/minkara/eventcalendar/000/000/091/205/91205.jpg","page":"https://minkara.carview.co.jp/calendar/91205/"},
+"4253":{"img":"https://cdn.snsimg.carview.co.jp/minkara/eventcalendar/000/000/091/235/91235.jpg","page":"https://minkara.carview.co.jp/calendar/91235/"}};
