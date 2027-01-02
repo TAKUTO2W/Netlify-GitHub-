@@ -672,7 +672,7 @@ document.querySelectorAll('.nav-tab[data-view]').forEach(btn => {
   const years = [...new Set(EVENTS_DATA.map(e => new Date(e.date).getFullYear()))]
     .filter(y => y >= 2000).concat(state.year);
   box.innerHTML = [...new Set(years)].sort((a, b) => b - a)
-    .map(y => `<button class="year-tab" data-year="${y}">${y}</button>`).join('');
+    .map(y => `<button class="year-tab" data-year="${y}">${y}<small>${EVENTS_DATA.filter(e => new Date(e.date).getFullYear() === y).length.toLocaleString()}件</small></button>`).join('');
 })();
 
 document.querySelectorAll('.year-tab').forEach(btn => {

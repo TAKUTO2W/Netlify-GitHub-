@@ -4,16 +4,42 @@ body.world .event-card:hover { border-color: rgba(47,140,255,0.4); }
 .w-hero { padding: 40px 48px 8px; max-width: 1200px; margin: 0 auto; text-align: center; }
 .w-hero h1 { font-size: 36px; font-weight: 900; color: #fff; line-height: 1.3; }
 .w-hero p { color: var(--text-muted); margin-top: 8px; }
-.w-map { max-width: 860px; margin: 20px auto 8px; }
+.w-map { position: relative; max-width: 1100px; margin: 20px auto 14px; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: #0b1119; }
 .w-map svg { width: 100%; height: auto; display: block; }
-.w-map path { fill: #232a35; stroke: #3a4658; stroke-width: 1; cursor: pointer; transition: fill var(--transition); stroke-linejoin: round; }
-.w-map g:hover path { fill: #2d4d7a; }
-.w-map g.active path { fill: var(--red); }
-.w-map circle { fill: #fff; pointer-events: none; }
-.w-map text { font-size: 15px; font-weight: 800; fill: #0b1220; text-anchor: middle; pointer-events: none; }
-.w-regions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.w-regions button { padding: 9px 16px; border: 1px solid var(--border); border-radius: 20px; color: var(--text); font-size: 13px; font-weight: 700; }
-.w-regions button.active { background: var(--red); border-color: var(--red); color: #fff; }
+.w-map path { fill: #222a35; stroke: #0b1119; stroke-linejoin: round; }
+.w-map path.has { cursor: pointer; transition: fill var(--transition); }
+.w-map path.l1 { fill: #24507f; } .w-map path.l2 { fill: #2468ac; } .w-map path.l3 { fill: #2f8cff; }
+.w-map path.has:hover { fill: #8cc0ff; }
+.w-map path.active { fill: #ffb020; }
+.w-pin { cursor: pointer; }
+.w-pin circle { fill: #fff; }
+.w-pin:hover circle, .w-pin.active circle { fill: #ffd27a; }
+.w-pin text { font-weight: 800; fill: #0b1220; text-anchor: middle; }
+.w-pin .w-pname { fill: #fff; stroke: #0b1119; paint-order: stroke; stroke-linejoin: round; }
+.w-hint, .w-back { position: absolute; left: 12px; bottom: 10px; font-size: 12px; }
+.w-hint { color: #9fb0c4; pointer-events: none; }
+.w-back { padding: 9px 14px; border-radius: 8px; background: #fff; color: #0b1220; font-weight: 800; cursor: pointer; }
+.w-regions, .w-countries { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.w-countries { margin-top: 12px; }
+.w-areas:empty { display: none; }
+.w-regions button, .w-countries button { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 7px 14px; border: 1px solid var(--border); border-radius: 20px; color: var(--text); font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.w-countries button { border-radius: 8px; background: var(--bg-card); padding: 7px 12px; }
+.w-regions b, .w-countries b { font-size: 12px; color: #7fb5ff; }
+.w-regions button:hover, .w-countries button:hover { border-color: var(--red); }
+.w-regions button.active, .w-countries button.active { background: var(--red-dark); border-color: var(--red); color: #fff; }
+.w-regions button.active b, .w-countries button.active b { color: #fff; }
+.w-countries .fi { width: 22px; height: 16px; border-radius: 2px; }
+body.world .big-date { color: #7fb5ff; }
+body.world .big-body .w-place { margin-bottom: 6px; }
+body.world .big-body .w-ja { margin: 2px 0 4px; }
+.world .big-img.noimg { display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #16202e, #0d131b); }
+.w-bigflag { width: 96px; height: 72px; border-radius: 6px; opacity: .85; }
+.w-day { position: absolute; left: 10px; bottom: 10px; padding: 4px 11px; border-radius: 6px; background: var(--red-dark); color: #fff; font-size: 14px; font-weight: 800; }
+.w-btn { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 42px; border-radius: 8px; background: var(--red-dark); color: #fff; font-size: 13px; font-weight: 800; }
+.w-btn:hover { background: var(--red); }
+.w-btn.sub { flex: 0 0 76px; background: none; border: 1px solid var(--border); color: var(--text); }
+.world .event-actions { gap: 8px; }
+.world .event-card { overflow: hidden; }
 .w-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
 .w-filters .search-input { flex: 1; min-width: 200px; min-height: 44px; padding: 8px 14px; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font: inherit; font-size: 16px; }
 .w-place { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--text); }
@@ -29,4 +55,10 @@ body.world .event-card:hover { border-color: rgba(47,140,255,0.4); }
 .w-note { margin-top: 28px; font-size: 12px; color: var(--text-muted); }
 .w-footer { border-top: 1px solid var(--border); padding: 28px 24px; text-align: center; font-size: 12px; color: var(--text-muted); line-height: 2.2; }
 .w-footer a:hover { color: var(--red); }
-@media (max-width: 768px) { .w-hero { padding: 20px 16px 0; } .w-hero h1 { font-size: 26px; } .w-map text { font-size: 26px; } .w-filters .filter-select { flex: 1 1 40%; } }
+@media (max-width: 768px) {
+  .w-hero { padding: 20px 16px 0; } .w-hero h1 { font-size: 26px; }
+  .w-filters .filter-select { flex: 1 1 40%; }
+  .w-regions, .w-countries { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; margin-right: -16px; padding-right: 16px; scrollbar-width: none; }
+  .w-regions button, .w-countries button { flex-shrink: 0; min-height: 44px; }
+  .w-hint { position: static; display: block; padding: 6px 10px 8px; }
+}
