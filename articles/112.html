@@ -69,7 +69,7 @@
     .ev .pic img { display: block; width: 100%; max-height: 110px; object-fit: cover; object-position: top; border-radius: 8px; }
     .ev .go, .ev .mp { display: block; text-align: center; font-size: 14px; font-weight: 800; text-decoration: none; padding: 10px 6px; border-radius: 8px; color: #fff; background: #e8001d; } .ev .go:hover { background: #ff1f3b; }
     .ev .mp { background: none; border: 1px solid #45454d; font-size: 12px; font-weight: 700; padding: 7px 6px; }
-    .evrows { list-style: none; margin: 0 0 20px; font-size: 14px; } .evrows li { display: flex; gap: 14px; padding: 7px 0; border-bottom: 1px solid #1f1f23; } .evrows .d { flex: 0 0 6em; color: #9a9aa3; } .evrows a { color: #e6e6ea; text-decoration: none; } .evrows small { display: block; font-size: 12px; color: #9a9aa3; } .annual .d { flex-basis: 7em; }
+    .evrows { list-style: none; margin: 0 0 20px; font-size: 14px; } .evrows li { display: flex; gap: 14px; padding: 7px 0; border-bottom: 1px solid #1f1f23; } .evrows .d { flex: 0 0 6em; color: #9a9aa3; } .evrows a { color: #e6e6ea; text-decoration: none; } .evrows small { display: block; font-size: 12px; color: #9a9aa3; } .annual .d { flex-basis: 8em; } .annual b { color: #e6e6ea; font-weight: 400; }
     @media (max-width: 640px) {
       .ev { grid-template-columns: 62px minmax(0, 1fr); } .ev .date b { font-size: 27px; } .ev .date small, .ev .date span { font-size: 12px; } .ev .date { padding: 12px 0; grid-row: 1 / 3; }
       .ev .body { padding: 12px 14px 4px; } .ev h3 { font-size: 17px; } .ev .act { grid-column: 2; flex-direction: row; flex-wrap: wrap; padding: 8px 14px 14px; } .ev .pic { flex: 0 0 100%; } .ev .pic img { max-height: 170px; } .ev .go, .ev .mp { flex: 1; align-self: stretch; display: flex; align-items: center; justify-content: center; }
@@ -112,9 +112,9 @@
 <div class="extra"><link rel="stylesheet" href="/css/article-extra.css">
 <div class="xbox xev"><h2>近日開催の全国カーイベント</h2>
 <a href="/events/2765.html">エビスサーキット 新春走り初め2027<small>2027年1月2日（土）・福島県</small></a>
+<a href="/events/2948.html">エビスサーキット WESTマンデーチャレンジ 1月4日<small>2027年1月4日（月）・福島県</small></a>
 <a href="/events/2769.html">年初め痛車祭り 2027<small>2027年1月9日（土）・愛知県</small></a>
 <a href="/events/2770.html">りなかる！Vol.9 痛車ミーティング<small>2027年1月10日（日）・鹿児島県</small></a>
-<a href="/events/2773.html">かごぽっぷふぇす 痛車展示<small>2027年1月17日（日）・鹿児島県</small></a>
 <a class="xmore" href="/">全国のイベントを探す</a></div>
 <div class="xbox"><h2>この記事に関連する商品</h2>
 <p class="xnote">株式会社USDMが運営する楽天市場店の商品です。価格や在庫は変わることがあります。</p>
@@ -142,7 +142,7 @@
   document.querySelectorAll('.ev').forEach(function (x) {
     var d = x.dataset.d, e = x.dataset.e, s = '';
     if (e < t) { if (!x.hasAttribute('data-old')) x.hidden = true; return; }
-    if (d <= t) s = '今日'; else if (d === iso(1)) s = '明日'; else if (d <= sun && e >= sat) s = '今週末';
+    if (d < t) s = '開催中'; else if (d === t) s = '今日'; else if (d === iso(1)) s = '明日'; else if (d <= sun && e >= sat) s = '今週末';
     if (s) x.querySelector('.cat').insertAdjacentHTML('afterend', '<span class="soon">' + s + '</span>');
   });
 })();

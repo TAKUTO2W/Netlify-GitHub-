@@ -69,7 +69,7 @@
     .ev .pic img { display: block; width: 100%; max-height: 110px; object-fit: cover; object-position: top; border-radius: 8px; }
     .ev .go, .ev .mp { display: block; text-align: center; font-size: 14px; font-weight: 800; text-decoration: none; padding: 10px 6px; border-radius: 8px; color: #fff; background: #e8001d; } .ev .go:hover { background: #ff1f3b; }
     .ev .mp { background: none; border: 1px solid #45454d; font-size: 12px; font-weight: 700; padding: 7px 6px; }
-    .evrows { list-style: none; margin: 0 0 20px; font-size: 14px; } .evrows li { display: flex; gap: 14px; padding: 7px 0; border-bottom: 1px solid #1f1f23; } .evrows .d { flex: 0 0 6em; color: #9a9aa3; } .evrows a { color: #e6e6ea; text-decoration: none; } .evrows small { display: block; font-size: 12px; color: #9a9aa3; } .annual .d { flex-basis: 7em; }
+    .evrows { list-style: none; margin: 0 0 20px; font-size: 14px; } .evrows li { display: flex; gap: 14px; padding: 7px 0; border-bottom: 1px solid #1f1f23; } .evrows .d { flex: 0 0 6em; color: #9a9aa3; } .evrows a { color: #e6e6ea; text-decoration: none; } .evrows small { display: block; font-size: 12px; color: #9a9aa3; } .annual .d { flex-basis: 8em; } .annual b { color: #e6e6ea; font-weight: 400; }
     @media (max-width: 640px) {
       .ev { grid-template-columns: 62px minmax(0, 1fr); } .ev .date b { font-size: 27px; } .ev .date small, .ev .date span { font-size: 12px; } .ev .date { padding: 12px 0; grid-row: 1 / 3; }
       .ev .body { padding: 12px 14px 4px; } .ev h3 { font-size: 17px; } .ev .act { grid-column: 2; flex-direction: row; flex-wrap: wrap; padding: 8px 14px 14px; } .ev .pic { flex: 0 0 100%; } .ev .pic img { max-height: 170px; } .ev .go, .ev .mp { flex: 1; align-self: stretch; display: flex; align-items: center; justify-content: center; }
@@ -108,7 +108,7 @@
   document.querySelectorAll('.ev').forEach(function (x) {
     var d = x.dataset.d, e = x.dataset.e, s = '';
     if (e < t) { if (!x.hasAttribute('data-old')) x.hidden = true; return; }
-    if (d <= t) s = '今日'; else if (d === iso(1)) s = '明日'; else if (d <= sun && e >= sat) s = '今週末';
+    if (d < t) s = '開催中'; else if (d === t) s = '今日'; else if (d === iso(1)) s = '明日'; else if (d <= sun && e >= sat) s = '今週末';
     if (s) x.querySelector('.cat').insertAdjacentHTML('afterend', '<span class="soon">' + s + '</span>');
   });
 })();

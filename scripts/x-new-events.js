@@ -14,7 +14,7 @@ if (process.argv[2] === 'done') {
 }
 const w = t => [...t.normalize('NFC')].reduce((n, c) => n + (c.codePointAt(0) <= 0x10FF ? 1 : 2), 0); // X の数え方（全角2・上限280、URLは23）
 const name = e => e.name.split(/[｜|]/)[0].trim();
-const list = window.NEW_EVENTS.filter(e => e.id > s.last && (e.endDate || e.date) >= today && !/中止|ガイド一覧|消防|警察/.test(e.name)).sort((a, b) => a.date < b.date ? -1 : 1);
+const list = window.NEW_EVENTS.filter(e => e.id > s.last && (e.endDate || e.date) >= today && !/中止|ガイド一覧|消防|警察/.test(e.name)).sort((a, b) => (a.date < today) - (b.date < today) || (a.date < b.date ? -1 : 1)); // 前から続く展示は後ろへ
 if (!list.length || s.day === today) { console.log('NONE'); process.exit(); }
 const d = e => { const x = new Date(e.date + 'T00:00:00Z'); return `${x.getUTCMonth() + 1}/${x.getUTCDate()}(${'日月火水木金土'[x.getUTCDay()]})`; };
 const url = list.length === 1 ? `https://carjam-usdm.netlify.app/events/${list[0].id}.html` : 'https://carjam-usdm.netlify.app/?utm_source=x&utm_medium=social&utm_campaign=new_events';

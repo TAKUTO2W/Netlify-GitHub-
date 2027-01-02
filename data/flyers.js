@@ -1,7 +1,10 @@
 // イベントの公式ページが「シェア用の画像」に指定している画像（フライヤーなど）。写さずに公式の画像をそのまま表示し、押すと公式ページへ行く。
 // scripts/find-flyers.js が毎朝、新しいイベントの分を足す。外すときは "img" を "" にする（消すとまた探しに行く）
 window.EVENT_FLYERS = {"883":{"img":"https://www.carpenterssundayjam.com/bdflashinfo/thumbnail-large.png","page":"https://www.carpenterssundayjam.com/"},
+"1332":{"img":"https://cdn.snsimg.carview.co.jp/minkara/eventcalendar/000/000/090/940/90940.jpg","page":"https://minkara.carview.co.jp/calendar/90940/"},
 "1470":{"img":"https://cdn.snsimg.carview.co.jp/minkara/eventcalendar/000/000/091/012/91012.jpg","page":"https://minkara.carview.co.jp/calendar/91012/"},
+"1706":{"img":"https://jrva-event.com/wp/wp-content/themes/jrva_renewal/ogp.jpg","page":"https://jrva-event.com/event/fujinokuni2027/"},
+"1787":{"img":"https://jrva-event.com/wp/wp-content/themes/jrva_renewal/ogp.jpg","page":"https://jrva-event.com/event/occs2027/"},
 "1818":{"img":"https://www.tokyoautosalon.jp/taswp2027/wp-content/uploads/2026/11/261201_th.jpg","page":"https://www.tokyoautosalon.jp/2027/"},
 "1896":{"img":"https://image.jimcdn.com/app/cms/image/transf/dimension=960x960:format=jpg/path/sd3102f6e1d719b1f/image/i6e9ba90939c22141/version/1780485681/image.jpg","page":"https://arcchampionship.jimdofree.com/"},
 "1953":{"img":"https://static.wixstatic.com/media/87a758_56f54ad450e94bc396d71a952b6e3e55~mv2.jpg/v1/fill/w_367,h_214,al_c/87a758_56f54ad450e94bc396d71a952b6e3e55~mv2.jpg","page":"https://www.ano-basho.com/"},
@@ -26,6 +29,7 @@ window.EVENT_FLYERS = {"883":{"img":"https://www.carpenterssundayjam.com/bdflash
 "2470":{"img":"https://hololivesuperexpo.hololivepro.com/2027/wp-content/themes/expo2027/images/favicon_ogp/ogp.webp","page":"https://hololivesuperexpo.hololivepro.com/2027/expo/itasha/"},
 "2495":{"img":"https://cdn.snsimg.carview.co.jp/minkara/eventcalendar/000/000/091/210/91210.jpg","page":"https://minkara.carview.co.jp/calendar/91210/"},
 "2534":{"img":"https://www.x-5.jp/bdflashinfo/thumbnail-large.png","page":"https://www.x-5.jp/saitama.html"},
+"2573":{"img":"https://jrva-event.com/wp/wp-content/themes/jrva_renewal/ogp.jpg","page":"https://jrva-event.com/event/tohoku2027/"},
 "2574":{"img":"https://www.x-5.jp/bdflashinfo/thumbnail-large.png","page":"https://www.x-5.jp/fukuoka.html"},
 "2576":{"img":"https://www.motorcycleshow.jp/ogp.png?20240112001","page":"https://www.motorcycleshow.jp/"},
 "2578":{"img":"https://www.motorcycle-show.jp/common_2026/img/ogp-image.jpg","page":"https://motorcycle-show.jp/"},
@@ -64,4 +68,7 @@ window.EVENT_FLYERS = {"883":{"img":"https://www.carpenterssundayjam.com/bdflash
 "2818":{"img":"https://www.bmw-motorrad.jp/content/dam/bmwmotorradnsc/marketJP/bmw-motorrad_jp/local-images/multiimages/BMDJ2027_LOGO_multiimages_2560x1440.jpg.asset.1796635299035.jpg","page":"https://www.bmw-motorrad.jp/ja/experience/overview/events/bmdj2027.html"},
 "2823":{"img":"https://2rinkan.jp/event/2rinkan-festival/img/2rinkan-festival-ogp-image.png?20261214","page":"https://2rinkan.jp/event/2rinkan-festival/"},
 "2839":{"img":"https://images.microcms-assets.io/assets/e8133df37f2f40ddab2c96d8f668634e/f70b41fd887f429b90516ddb2b99fd13/1200%C3%97630KV.jpg","page":"https://fujispeedway.jp/event/7eaagpzu4dn"},
-"2840":{"img":"https://cdn.snsimg.carview.co.jp/minkara/eventcalendar/000/000/091/164/91164.jpg","page":"https://minkara.carview.co.jp/calendar/91164/"}};
+"2840":{"img":"https://cdn.snsimg.carview.co.jp/minkara/eventcalendar/000/000/091/164/91164.jpg","page":"https://minkara.carview.co.jp/calendar/91164/"},
+"2884":{"img":"https://cdn.snsimg.carview.co.jp/minkara/eventcalendar/000/000/091/191/91191.jpg","page":"https://minkara.carview.co.jp/calendar/91191/"},
+"2995":{"img":"https://cdn.snsimg.carview.co.jp/minkara/eventcalendar/000/000/090/611/90611.jpg","page":"https://minkara.carview.co.jp/calendar/90611/"},
+"2997":{"img":"https://cdn.snsimg.carview.co.jp/minkara/eventcalendar/000/000/091/118/91118.jpg","page":"https://minkara.carview.co.jp/calendar/91118/"}};

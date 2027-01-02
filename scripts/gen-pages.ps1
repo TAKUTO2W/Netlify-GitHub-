@@ -279,7 +279,7 @@ $pageTemplate = @'
     .ev .pic img { display: block; width: 100%; max-height: 110px; object-fit: cover; object-position: top; border-radius: 8px; }
     .ev .go, .ev .mp { display: block; text-align: center; font-size: 14px; font-weight: 800; text-decoration: none; padding: 10px 6px; border-radius: 8px; color: #fff; background: #e8001d; } .ev .go:hover { background: #ff1f3b; }
     .ev .mp { background: none; border: 1px solid #45454d; font-size: 12px; font-weight: 700; padding: 7px 6px; }
-    .evrows { list-style: none; margin: 0 0 20px; font-size: 14px; } .evrows li { display: flex; gap: 14px; padding: 7px 0; border-bottom: 1px solid #1f1f23; } .evrows .d { flex: 0 0 6em; color: #9a9aa3; } .evrows a { color: #e6e6ea; text-decoration: none; } .evrows small { display: block; font-size: 12px; color: #9a9aa3; } .annual .d { flex-basis: 7em; }
+    .evrows { list-style: none; margin: 0 0 20px; font-size: 14px; } .evrows li { display: flex; gap: 14px; padding: 7px 0; border-bottom: 1px solid #1f1f23; } .evrows .d { flex: 0 0 6em; color: #9a9aa3; } .evrows a { color: #e6e6ea; text-decoration: none; } .evrows small { display: block; font-size: 12px; color: #9a9aa3; } .annual .d { flex-basis: 8em; } .annual b { color: #e6e6ea; font-weight: 400; }
     @media (max-width: 640px) {
       .ev { grid-template-columns: 62px minmax(0, 1fr); } .ev .date b { font-size: 27px; } .ev .date small, .ev .date span { font-size: 12px; } .ev .date { padding: 12px 0; grid-row: 1 / 3; }
       .ev .body { padding: 12px 14px 4px; } .ev h3 { font-size: 17px; } .ev .act { grid-column: 2; flex-direction: row; flex-wrap: wrap; padding: 8px 14px 14px; } .ev .pic { flex: 0 0 100%; } .ev .pic img { max-height: 170px; } .ev .go, .ev .mp { flex: 1; align-self: stretch; display: flex; align-items: center; justify-content: center; }
@@ -315,7 +315,7 @@ $pageTemplate = @'
   document.querySelectorAll('.ev').forEach(function (x) {
     var d = x.dataset.d, e = x.dataset.e, s = '';
     if (e < t) { if (!x.hasAttribute('data-old')) x.hidden = true; return; }
-    if (d <= t) s = '今日'; else if (d === iso(1)) s = '明日'; else if (d <= sun && e >= sat) s = '今週末';
+    if (d < t) s = '開催中'; else if (d === t) s = '今日'; else if (d === iso(1)) s = '明日'; else if (d <= sun && e >= sat) s = '今週末';
     if (s) x.querySelector('.cat').insertAdjacentHTML('afterend', '<span class="soon">' + s + '</span>');
   });
 })();
@@ -411,7 +411,7 @@ function Event-RowsHtml($list) {
     $rows = foreach ($ev in @($list)) { "<li><span class=""d"">$(([string]$ev.date).Replace('-','/'))</span><a href=""../events/$($ev.id).html"">$(Esc-Html (([string]$ev.name) -replace '[|｜].*$', ''))</a></li>" }
     return '<ul class="evrows">' + ($rows -join '') + '</ul>'
 }
-$CAT_CLASS = @{ 'レース・走行会' = 'race'; 'カスタムカー' = 'custom'; 'モーターショー' = 'motor'; 'クラシックカー' = 'classic'; 'カーミーティング' = 'meeting'; 'オフロード' = 'offroad' }
+$CAT_CLASS = @{ 'レース・走行会' = 'race'; 'レース' = 'race'; 'カスタム' = 'custom'; 'カスタムカー' = 'custom'; 'モーターショー' = 'motor'; 'クラシックカー' = 'classic'; 'カーミーティング' = 'meeting'; 'オフロード' = 'offroad' }
 # これからの物は1件1枚のカード（左に日付、真ん中に名前・日時・場所・内容、右に「詳しく見る」と地図）
 function Event-ListHtml($list) {
     $sb = New-Object System.Text.StringBuilder
@@ -704,14 +704,15 @@ $DAY_SCRIPT = @'
 
 # これからの予定を月ごとの見出しで1回だけ並べる
 function Months-Html($list) {
-    return (@($list | Group-Object { $_.date.Substring(0,7) } | Sort-Object Name | ForEach-Object { "<div class=""content""><h2 class=""sec"">$(Month-Label $_.Name)（$($_.Count)件）</h2></div>" + (Event-ListHtml $_.Group) }) -join '')
+    # 前から続いている展示などは今月の欄に入れる
+    return (@($list | Group-Object { $(if ($_.date -lt $todayStr) { $todayStr } else { $_.date }).Substring(0,7) } | Sort-Object Name | ForEach-Object { "<div class=""content""><h2 class=""sec"">$(Month-Label $_.Name)（$($_.Count)件）</h2></div>" + (Event-ListHtml $_.Group) }) -join '')
 }
 # 毎年開かれているが、次の日程がまだ出ていない催し（data/annual-events.json。日付は書かない）
 $ANNUAL = @(); if (Test-Path "$PROJECT_ROOT\data\annual-events.json") { $ANNUAL = @([IO.File]::ReadAllText("$PROJECT_ROOT\data\annual-events.json", [Text.Encoding]::UTF8) | ConvertFrom-Json | ForEach-Object { $_ }) }
 function Annual-Html($pref) {
     $l = @($ANNUAL | Where-Object { $_.prefecture -eq $pref }); if (-not $l.Count) { return '' }
-    $rows = foreach ($x in $l) { '<li><span class="d">' + (Esc-Html $x.usual) + '</span><span><a href="' + (Esc-Html $x.url) + '" target="_blank" rel="noopener">' + (Esc-Html $x.name) + '</a>' + $(if ($x.venue) { '<small>' + (Esc-Html $x.venue) + '</small>' }) + '</span></li>' }
-    return "<div class=""content""><h2 class=""sec"">毎年開かれているイベント（次の日程はまだ未発表）</h2></div><p class=""lead"">時期は例年の目安です。日程が出しだい、上の予定に載せます。</p><ul class=""evrows annual"">" + ($rows -join '') + '</ul>'
+    $rows = foreach ($x in $l) { '<li><span class="d">' + (Esc-Html $x.usual) + '</span><span>' + $(if (-not $x.url) { '<b>' + (Esc-Html $x.name) + '</b>' } elseif ($x.url.StartsWith('..')) { '<a href="' + $x.url + '">' + (Esc-Html $x.name) + '</a>' } else { '<a href="' + (Esc-Html $x.url) + '" target="_blank" rel="noopener">' + (Esc-Html $x.name) + '</a>' }) + $(if ($x.venue) { '<small>' + (Esc-Html $x.venue) + '</small>' }) + '</span></li>' }
+    return "<div class=""content""><h2 class=""sec"">前に開かれたイベント（次の日程はまだ未発表・$($l.Count)件）</h2></div><p class=""lead"">左はこれまでに開かれた時期の目安です。名前を押すと前回の様子や公式の案内が見られます。次の日程が出しだい、予定に載せます。</p><ul class=""evrows annual"">" + ($rows -join '') + '</ul>'
 }
 
 # 都道府県別。予定が0件でもページは残し、これまでのイベントを載せる
@@ -725,7 +726,7 @@ foreach ($pref in @($PREF_SLUG.Keys)) {
     $years = @($list | ForEach-Object { $_.date.Substring(0,4) } | Where-Object { [int]$_ -ge $yearNow } | Sort-Object -Unique | Select-Object -First 2)
     if ($years.Count -eq 0) { $years = @("$yearNow") }
     $title = "$($pref)のカーイベント・車イベント一覧【今日・今週末・$($years -join '・')年】| CARJAM"
-    $lead = if ($list.Count) { "$(Esc-Html $pref)で今後開催予定のカーイベントは <strong>$($list.Count)件</strong>（$(Format-DateDow $list[0].date)から）。日程は変わることがあるので、お出かけ前に公式情報を確認してください。" }
+    $lead = if ($list.Count) { "$(Esc-Html $pref)で今後開催予定のカーイベントは <strong>$($list.Count)件</strong>（次は$(Format-DateDow (@(@($list | Where-Object { $_.date -ge $todayStr }) + $list)[0].date))）。日程は変わることがあるので、お出かけ前に公式情報を確認してください。" }
         else { "$(Esc-Html $pref)で、いま日程が分かっているカーイベントはありません。見つかりしだい毎朝追加します。同じ地方のほかの県の予定もあわせてどうぞ。" }
     $descText = if ($list.Count) { "$($pref)で開催予定のカーイベント$($list.Count)件を日付順に掲載。カーミーティング・旧車・カスタムカーショー・サーキット走行会など、$($pref)の車イベント情報をCARJAMでまとめてチェック。" }
         else { "$($pref)のカーイベント情報。これまでに開かれたイベントと、近くの県の予定をまとめています。新しい日程は毎朝追加します。" }
