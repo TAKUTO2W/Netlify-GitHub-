@@ -1,0 +1,5 @@
+# Netlify がページ内のリンクを「.html なし」に書き換えるのを止める（同じページが2つの住所で検索に出て、評価が分かれていたため。2027-01-02）
+[build.processing]
+  skip_processing = false
+[build.processing.html]
+  pretty_urls = false
