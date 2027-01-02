@@ -52,6 +52,28 @@
     .evlist a { color: #fff; font-weight: 700; text-decoration: none; }
     .evlist a:hover { text-decoration: underline; }
     .evlist .sub { display: block; font-size: 12px; color: #888; margin-top: 2px; }
+    main:has(.evs), main:has(.prefs) { max-width: 940px; }
+    .evs { display: grid; gap: 14px; margin: 0 0 30px; }
+    .ev { --c: #8b8b95; display: grid; grid-template-columns: 92px minmax(0, 1fr) 160px; background: #151518; border: 1px solid #2a2a30; border-left: 5px solid var(--c); border-radius: 12px; overflow: hidden; }
+    .c-race { --c: #ff4d4d; } .c-custom { --c: #ff8c42; } .c-motor { --c: #60a5fa; } .c-classic { --c: #c084fc; } .c-meeting { --c: #4ade80; } .c-offroad { --c: #facc15; }
+    .ev .date { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #1d1d22; color: #fff; line-height: 1.25; padding: 14px 0; }
+    .ev .date small { font-size: 14px; font-weight: 700; } .ev .date b { font-size: 38px; font-weight: 900; line-height: 1.1; } .ev .date span { font-size: 13px; font-weight: 700; }
+    .ev .sun b, .ev .sun span { color: #ff6b78; } .ev .sat b, .ev .sat span { color: #6db3ff; }
+    .ev .body { padding: 14px 18px 16px; min-width: 0; }
+    .ev .cat, .ev .soon { display: inline-block; font-size: 12px; font-weight: 800; line-height: 1; padding: 5px 10px; border-radius: 5px; color: #111; background: var(--c); margin-right: 6px; }
+    .ev .soon { background: #e8001d; color: #fff; }
+    .ev h3 { font-size: 19px; line-height: 1.45; margin: 8px 0 10px; } .ev h3 a { color: #fff; text-decoration: none; } .ev h3 a:hover { text-decoration: underline; }
+    .ev dl { font-size: 14px; line-height: 1.6; } .ev dl div { display: flex; gap: 12px; padding: 2px 0; }
+    .ev dt { flex: 0 0 3em; color: #9a9aa3; font-weight: 700; } .ev dd { color: #e6e6ea; min-width: 0; overflow-wrap: anywhere; } .ev dd small { display: block; font-size: 12px; color: #9a9aa3; }
+    .ev .act { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 14px 16px 14px 0; }
+    .ev .pic img { display: block; width: 100%; max-height: 110px; object-fit: cover; object-position: top; border-radius: 8px; }
+    .ev .go, .ev .mp { display: block; text-align: center; font-size: 14px; font-weight: 800; text-decoration: none; padding: 10px 6px; border-radius: 8px; color: #fff; background: #e8001d; } .ev .go:hover { background: #ff1f3b; }
+    .ev .mp { background: none; border: 1px solid #45454d; font-size: 12px; font-weight: 700; padding: 7px 6px; }
+    .evrows { list-style: none; margin: 0 0 20px; font-size: 14px; } .evrows li { display: flex; gap: 14px; padding: 7px 0; border-bottom: 1px solid #1f1f23; } .evrows .d { flex: 0 0 6em; color: #9a9aa3; } .evrows a { color: #e6e6ea; text-decoration: none; } .evrows small { display: block; font-size: 12px; color: #9a9aa3; } .annual .d { flex-basis: 7em; }
+    @media (max-width: 640px) {
+      .ev { grid-template-columns: 62px minmax(0, 1fr); } .ev .date b { font-size: 27px; } .ev .date small, .ev .date span { font-size: 12px; } .ev .date { padding: 12px 0; grid-row: 1 / 3; }
+      .ev .body { padding: 12px 14px 4px; } .ev h3 { font-size: 17px; } .ev .act { grid-column: 2; flex-direction: row; flex-wrap: wrap; padding: 8px 14px 14px; } .ev .pic { flex: 0 0 100%; } .ev .pic img { max-height: 170px; } .ev .go, .ev .mp { flex: 1; align-self: stretch; display: flex; align-items: center; justify-content: center; }
+    }
     .map { display: inline-block; font-size: 12px; font-weight: 700; color: #fff; text-decoration: none; padding: 2px 12px; margin: 4px 0 0 4px; border: 1px solid #3a3a40; border-radius: 14px; }
     .content h2.sec { margin-top: 2em; }
     .notice { background: #141416; border-left: 3px solid #e8001d; padding: 12px 16px; margin: 20px 0; font-size: 14px; color: #fff; }
@@ -59,6 +81,7 @@
     .links a { font-size: 13px; text-decoration: none; padding: 6px 12px; border: 1px solid #333; border-radius: 16px; color: #c9c9cf; }
     .links a:hover { border-color: #e8001d; color: #fff; }
     .links .n { color: #777; margin-left: 4px; }
+    [hidden] { display: none !important; }
     h2.sub-region { font-size: 13px; color: #888; margin: 14px 0 6px; }
     .related { margin-top: 28px; padding-top: 18px; border-top: 1px solid #222; font-size: 14px; }
     footer { border-top: 1px solid #222; padding: 24px 20px; text-align: center; font-size: 12px; color: #666; }
@@ -74,10 +97,21 @@
 <div class="chip">千葉県</div>
 <h1>千葉県の2027年2月のカーイベント一覧</h1>
 <p class="lead">2027年2月に千葉県で開かれるカーイベントは <strong>3件</strong>。日付順に並べています。お出かけ前に公式情報を確認してください。</p>
-<ul class="evlist"><li><a href="../events/2211.html">ジャパンキャンピングカーショー2027</a><span class="sub">2027年2月5日（金）〜2027年2月8日（月）・千葉県・千葉県 幕張メッセ 展示ホール1〜6・モーターショー</span><span class="sub">千葉県千葉市美浜区中瀬2-1 <a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%B9%95%E5%BC%B5%E3%83%A1%E3%83%83%E3%82%BB%20%E5%B1%95%E7%A4%BA%E3%83%9B%E3%83%BC%E3%83%AB1%E3%80%9C6%20%E5%8D%83%E8%91%89%E7%9C%8C%E5%8D%83%E8%91%89%E5%B8%82%E7%BE%8E%E6%B5%9C%E5%8C%BA%E4%B8%AD%E7%80%AC2-1" target="_blank" rel="noopener">Googleマップ</a></span></li><li><a href="../events/2822.html">原チャレミーティング 2027 in 房総の駅とみうら（AJ千葉 原付ミーティング）</a><span class="sub">2027年2月6日（土） 10:00〜13:00・千葉県・千葉県 房総の駅とみうら 駐車場・カーミーティング</span><span class="sub"> <a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=%E6%88%BF%E7%B7%8F%E3%81%AE%E9%A7%85%E3%81%A8%E3%81%BF%E3%81%86%E3%82%89%20%E9%A7%90%E8%BB%8A%E5%A0%B4%20%E5%8D%83%E8%91%89%E7%9C%8C" target="_blank" rel="noopener">Googleマップ</a></span></li><li><a href="../events/2730.html">E.M.T.G in MOBARA</a><span class="sub">2027年2月7日（日） 10:00〜16:00・千葉県・千葉県 茂原ツインサーキット ミニコース・レース</span><span class="sub"> <a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=%E8%8C%82%E5%8E%9F%E3%83%84%E3%82%A4%E3%83%B3%E3%82%B5%E3%83%BC%E3%82%AD%E3%83%83%E3%83%88%20%E3%83%9F%E3%83%8B%E3%82%B3%E3%83%BC%E3%82%B9%20%E5%8D%83%E8%91%89%E7%9C%8C" target="_blank" rel="noopener">Googleマップ</a></span></li></ul><a class="btn ghost" href="chiba.html">千葉県のイベントをすべて見る</a><a class="btn ghost" href="../month/2027-02.html">2027年2月の全国のイベント</a>
+<div class="evs"><article class="ev c-motor" data-d="2027-02-05" data-e="2027-02-08"><div class="date"><small>2月</small><b>5</b><span>金曜</span></div><div class="body"><span class="cat">モーターショー</span><h3><a href="../events/2211.html">ジャパンキャンピングカーショー2027</a></h3><dl><div><dt>日時</dt><dd>2027年2月5日（金） 〜 2月8日（月）</dd></div><div><dt>場所</dt><dd>千葉県　幕張メッセ 展示ホール1〜6<small>千葉県千葉市美浜区中瀬2-1</small></dd></div><div><dt>料金</dt><dd>1日券 前売1,200円・当日1,500円（紙1,800円）、中学生以下無料</dd></div><div><dt>内容</dt><dd>主催はジャパンキャンピングカーショー実行委員会。所在地は〒261-8550 千葉県千葉市美浜区中瀬2-1。</dd></div></dl></div><div class="act"><a class="pic" href="../events/2211.html"><img src="https://www.jrva-event.com/ex/jccs/img/ogp.jpg" alt="" loading="lazy" onerror="this.parentNode.remove()"></a><a class="go" href="../events/2211.html">詳しく見る</a><a class="mp" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%B9%95%E5%BC%B5%E3%83%A1%E3%83%83%E3%82%BB%20%E5%B1%95%E7%A4%BA%E3%83%9B%E3%83%BC%E3%83%AB1%E3%80%9C6%20%E5%8D%83%E8%91%89%E7%9C%8C%E5%8D%83%E8%91%89%E5%B8%82%E7%BE%8E%E6%B5%9C%E5%8C%BA%E4%B8%AD%E7%80%AC2-1" target="_blank" rel="noopener">Googleマップ</a></div></article><article class="ev c-meeting" data-d="2027-02-06" data-e="2027-02-06"><div class="date sat"><small>2月</small><b>6</b><span>土曜</span></div><div class="body"><span class="cat">カーミーティング</span><h3><a href="../events/2822.html">原チャレミーティング 2027 in 房総の駅とみうら（AJ千葉 原付ミーティング）</a></h3><dl><div><dt>日時</dt><dd>2027年2月6日（土） <strong>10:00〜13:00</strong></dd></div><div><dt>場所</dt><dd>千葉県　房総の駅とみうら 駐車場</dd></div><div><dt>料金</dt><dd>1,000円（当日払い）</dd></div><div><dt>内容</dt><dd>主催は千葉オートバイ事業協同組合（AJ千葉）。</dd></div></dl></div><div class="act"><a class="go" href="../events/2822.html">詳しく見る</a><a class="mp" href="https://www.google.com/maps/search/?api=1&amp;query=%E6%88%BF%E7%B7%8F%E3%81%AE%E9%A7%85%E3%81%A8%E3%81%BF%E3%81%86%E3%82%89%20%E9%A7%90%E8%BB%8A%E5%A0%B4%20%E5%8D%83%E8%91%89%E7%9C%8C" target="_blank" rel="noopener">Googleマップ</a></div></article><article class="ev c-etc" data-d="2027-02-07" data-e="2027-02-07"><div class="date sun"><small>2月</small><b>7</b><span>日曜</span></div><div class="body"><span class="cat">レース</span><h3><a href="../events/2730.html">E.M.T.G in MOBARA</a></h3><dl><div><dt>日時</dt><dd>2027年2月7日（日） <strong>10:00〜16:00</strong></dd></div><div><dt>場所</dt><dd>千葉県　茂原ツインサーキット ミニコース</dd></div><div><dt>料金</dt><dd>四輪4,000円（40台）／二輪2,000円（5台）／自転車・その他1,000円（5台）</dd></div><div><dt>内容</dt><dd>主催はCHIBANEW PROJECT。</dd></div></dl></div><div class="act"><a class="go" href="../events/2730.html">詳しく見る</a><a class="mp" href="https://www.google.com/maps/search/?api=1&amp;query=%E8%8C%82%E5%8E%9F%E3%83%84%E3%82%A4%E3%83%B3%E3%82%B5%E3%83%BC%E3%82%AD%E3%83%83%E3%83%88%20%E3%83%9F%E3%83%8B%E3%82%B3%E3%83%BC%E3%82%B9%20%E5%8D%83%E8%91%89%E7%9C%8C" target="_blank" rel="noopener">Googleマップ</a></div></article></div><a class="btn ghost" href="chiba.html">千葉県のイベントをすべて見る</a><a class="btn ghost" href="../month/2027-02.html">2027年2月の全国のイベント</a>
 </main>
 <footer>
   <a href="../">CARJAM — 日本全国のカーイベント情報</a>　|　<a href="../today/">今日の車イベント</a>　|　<a href="../weekend/">今週末の車イベント</a>　|　<a href="../area/">都道府県から探す</a>　|　<a href="../genre/">ジャンルから探す</a>　|　<a href="../blog.html">ブログ</a>　|　<a href="../privacy.html">プライバシーポリシー</a>
 </footer>
+<script>
+(function () { // 今日・明日・今度の土日の印を付け、終わった物は隠す（ページを作るのは朝9時ごろのため）
+  var n = new Date(Date.now() + 9 * 36e5), iso = function (k) { return new Date(+n + k * 864e5).toISOString().slice(0, 10); }, t = iso(0), w = n.getUTCDay(), sat = iso(w === 0 ? -1 : 6 - w), sun = iso(w === 0 ? 0 : 7 - w);
+  document.querySelectorAll('.ev').forEach(function (x) {
+    var d = x.dataset.d, e = x.dataset.e, s = '';
+    if (e < t) { if (!x.hasAttribute('data-old')) x.hidden = true; return; }
+    if (d <= t) s = '今日'; else if (d === iso(1)) s = '明日'; else if (d <= sun && e >= sat) s = '今週末';
+    if (s) x.querySelector('.cat').insertAdjacentHTML('afterend', '<span class="soon">' + s + '</span>');
+  });
+})();
+</script>
 </body>
 </html>

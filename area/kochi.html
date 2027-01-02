@@ -52,6 +52,28 @@
     .evlist a { color: #fff; font-weight: 700; text-decoration: none; }
     .evlist a:hover { text-decoration: underline; }
     .evlist .sub { display: block; font-size: 12px; color: #888; margin-top: 2px; }
+    main:has(.evs), main:has(.prefs) { max-width: 940px; }
+    .evs { display: grid; gap: 14px; margin: 0 0 30px; }
+    .ev { --c: #8b8b95; display: grid; grid-template-columns: 92px minmax(0, 1fr) 160px; background: #151518; border: 1px solid #2a2a30; border-left: 5px solid var(--c); border-radius: 12px; overflow: hidden; }
+    .c-race { --c: #ff4d4d; } .c-custom { --c: #ff8c42; } .c-motor { --c: #60a5fa; } .c-classic { --c: #c084fc; } .c-meeting { --c: #4ade80; } .c-offroad { --c: #facc15; }
+    .ev .date { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #1d1d22; color: #fff; line-height: 1.25; padding: 14px 0; }
+    .ev .date small { font-size: 14px; font-weight: 700; } .ev .date b { font-size: 38px; font-weight: 900; line-height: 1.1; } .ev .date span { font-size: 13px; font-weight: 700; }
+    .ev .sun b, .ev .sun span { color: #ff6b78; } .ev .sat b, .ev .sat span { color: #6db3ff; }
+    .ev .body { padding: 14px 18px 16px; min-width: 0; }
+    .ev .cat, .ev .soon { display: inline-block; font-size: 12px; font-weight: 800; line-height: 1; padding: 5px 10px; border-radius: 5px; color: #111; background: var(--c); margin-right: 6px; }
+    .ev .soon { background: #e8001d; color: #fff; }
+    .ev h3 { font-size: 19px; line-height: 1.45; margin: 8px 0 10px; } .ev h3 a { color: #fff; text-decoration: none; } .ev h3 a:hover { text-decoration: underline; }
+    .ev dl { font-size: 14px; line-height: 1.6; } .ev dl div { display: flex; gap: 12px; padding: 2px 0; }
+    .ev dt { flex: 0 0 3em; color: #9a9aa3; font-weight: 700; } .ev dd { color: #e6e6ea; min-width: 0; overflow-wrap: anywhere; } .ev dd small { display: block; font-size: 12px; color: #9a9aa3; }
+    .ev .act { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 14px 16px 14px 0; }
+    .ev .pic img { display: block; width: 100%; max-height: 110px; object-fit: cover; object-position: top; border-radius: 8px; }
+    .ev .go, .ev .mp { display: block; text-align: center; font-size: 14px; font-weight: 800; text-decoration: none; padding: 10px 6px; border-radius: 8px; color: #fff; background: #e8001d; } .ev .go:hover { background: #ff1f3b; }
+    .ev .mp { background: none; border: 1px solid #45454d; font-size: 12px; font-weight: 700; padding: 7px 6px; }
+    .evrows { list-style: none; margin: 0 0 20px; font-size: 14px; } .evrows li { display: flex; gap: 14px; padding: 7px 0; border-bottom: 1px solid #1f1f23; } .evrows .d { flex: 0 0 6em; color: #9a9aa3; } .evrows a { color: #e6e6ea; text-decoration: none; } .evrows small { display: block; font-size: 12px; color: #9a9aa3; } .annual .d { flex-basis: 7em; }
+    @media (max-width: 640px) {
+      .ev { grid-template-columns: 62px minmax(0, 1fr); } .ev .date b { font-size: 27px; } .ev .date small, .ev .date span { font-size: 12px; } .ev .date { padding: 12px 0; grid-row: 1 / 3; }
+      .ev .body { padding: 12px 14px 4px; } .ev h3 { font-size: 17px; } .ev .act { grid-column: 2; flex-direction: row; flex-wrap: wrap; padding: 8px 14px 14px; } .ev .pic { flex: 0 0 100%; } .ev .pic img { max-height: 170px; } .ev .go, .ev .mp { flex: 1; align-self: stretch; display: flex; align-items: center; justify-content: center; }
+    }
     .map { display: inline-block; font-size: 12px; font-weight: 700; color: #fff; text-decoration: none; padding: 2px 12px; margin: 4px 0 0 4px; border: 1px solid #3a3a40; border-radius: 14px; }
     .content h2.sec { margin-top: 2em; }
     .notice { background: #141416; border-left: 3px solid #e8001d; padding: 12px 16px; margin: 20px 0; font-size: 14px; color: #fff; }
@@ -59,6 +81,7 @@
     .links a { font-size: 13px; text-decoration: none; padding: 6px 12px; border: 1px solid #333; border-radius: 16px; color: #c9c9cf; }
     .links a:hover { border-color: #e8001d; color: #fff; }
     .links .n { color: #777; margin-left: 4px; }
+    [hidden] { display: none !important; }
     h2.sub-region { font-size: 13px; color: #888; margin: 14px 0 6px; }
     .related { margin-top: 28px; padding-top: 18px; border-top: 1px solid #222; font-size: 14px; }
     footer { border-top: 1px solid #222; padding: 24px 20px; text-align: center; font-size: 12px; color: #666; }
@@ -73,11 +96,22 @@
 <main>
 <div class="chip">都道府県別</div>
 <h1>高知県のカーイベント一覧</h1>
-<p class="lead">高知県で、いま日程が分かっているカーイベントはありません。見つかりしだい毎朝追加します。近くの県の予定と、これまでに高知県で開かれたイベントを載せています。</p>
-<div class="content"><h2 class="sec">これまでに高知県で開かれたイベント</h2></div><ul class="evlist"><li><a href="../events/2542.html">新型マツダCX-5特別展示会</a><span class="sub">2026年12月12日（土）・高知県・イオンモール高知 本館専門店街1階 南コート・モーターショー</span><span class="sub"> <a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=%E3%82%A4%E3%82%AA%E3%83%B3%E3%83%A2%E3%83%BC%E3%83%AB%E9%AB%98%E7%9F%A5%20%E6%9C%AC%E9%A4%A8%E5%B0%82%E9%96%80%E5%BA%97%E8%A1%971%E9%9A%8E%20%E5%8D%97%E3%82%B3%E3%83%BC%E3%83%88%20%E9%AB%98%E7%9F%A5%E7%9C%8C" target="_blank" rel="noopener">Googleマップ</a></span></li><li><a href="../events/720.html">【ヒルクライム】つるぎ</a><span class="sub">2026年12月6日（日）・高知県・ゆとりすとパークおおとよ・カーミーティング</span><span class="sub"> <a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=%E3%82%86%E3%81%A8%E3%82%8A%E3%81%99%E3%81%A8%E3%83%91%E3%83%BC%E3%82%AF%E3%81%8A%E3%81%8A%E3%81%A8%E3%82%88%20%E9%AB%98%E7%9F%A5%E7%9C%8C" target="_blank" rel="noopener">Googleマップ</a></span></li><li><a href="../events/2153.html">大渡ダム 車のイベント</a><span class="sub">2026年11月29日（日） 10:00〜14:00・高知県・高知県 秋葉の宿前グラウンド・カーミーティング</span><span class="sub">高知県吾川郡仁淀川町大渡 <a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=%E7%A7%8B%E8%91%89%E3%81%AE%E5%AE%BF%E5%89%8D%E3%82%B0%E3%83%A9%E3%82%A6%E3%83%B3%E3%83%89%20%E9%AB%98%E7%9F%A5%E7%9C%8C%E5%90%BE%E5%B7%9D%E9%83%A1%E4%BB%81%E6%B7%80%E5%B7%9D%E7%94%BA%E5%A4%A7%E6%B8%A1" target="_blank" rel="noopener">Googleマップ</a></span></li><li><a href="../events/1428.html">【オートテスト】SMC</a><span class="sub">2026年11月15日（日）・高知県・高知新港・カーミーティング</span><span class="sub"> <a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=%E9%AB%98%E7%9F%A5%E6%96%B0%E6%B8%AF%20%E9%AB%98%E7%9F%A5%E7%9C%8C" target="_blank" rel="noopener">Googleマップ</a></span></li><li><a href="../events/1552.html">令和8年度 北中城村青年エイサーまつり</a><span class="sub">2026年10月11日（日）・高知県・カーミーティング</span></li><li><a href="../events/1442.html">ゑびす昭和横丁 旧車展示</a><span class="sub">2026年9月12日（土） 11:00〜15:00・高知県・土佐山田ゑびす商店街・クラシックカー</span><span class="sub"> <a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%9C%9F%E4%BD%90%E5%B1%B1%E7%94%B0%E3%82%91%E3%81%B3%E3%81%99%E5%95%86%E5%BA%97%E8%A1%97%20%E9%AB%98%E7%9F%A5%E7%9C%8C" target="_blank" rel="noopener">Googleマップ</a></span></li><li><a href="../events/722.html">【ジムカーナ】SKMC</a><span class="sub">2026年8月23日（日）・高知県・モーターランドたぢかわ・レース</span><span class="sub"> <a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=%E3%83%A2%E3%83%BC%E3%82%BF%E3%83%BC%E3%83%A9%E3%83%B3%E3%83%89%E3%81%9F%E3%81%A2%E3%81%8B%E3%82%8F%20%E9%AB%98%E7%9F%A5%E7%9C%8C" target="_blank" rel="noopener">Googleマップ</a></span></li><li><a href="../events/715.html">【ラリー】サンライズ</a><span class="sub">2026年7月25日（土）・高知県・レース</span></li></ul><div class="content"><h2 class="sec">四国のほかの県</h2></div><div class="links"><a href="tokushima.html">徳島県<span class="n">0</span></a><a href="kagawa.html">香川県<span class="n">0</span></a><a href="ehime.html">愛媛県<span class="n">0</span></a><a href="kochi.html">高知県<span class="n">0</span></a></div><div class="content"><h2 class="sec">月別に探す</h2></div><div class="links"><a href="../month/2027-01.html">2027年1月<span class="n">125</span></a><a href="../month/2027-02.html">2027年2月<span class="n">43</span></a><a href="../month/2027-03.html">2027年3月<span class="n">58</span></a><a href="../month/2027-04.html">2027年4月<span class="n">44</span></a><a href="../month/2027-05.html">2027年5月<span class="n">31</span></a><a href="../month/2027-06.html">2027年6月<span class="n">19</span></a><a href="../month/2027-07.html">2027年7月<span class="n">8</span></a><a href="../month/2027-08.html">2027年8月<span class="n">8</span></a><a href="../month/2027-09.html">2027年9月<span class="n">8</span></a><a href="../month/2027-10.html">2027年10月<span class="n">14</span></a><a href="../month/2027-11.html">2027年11月<span class="n">4</span></a><a href="../month/2027-12.html">2027年12月<span class="n">10</span></a></div><a class="btn ghost" href="./">都道府県の一覧へ</a><a class="btn ghost" href="../">CARJAMトップへ</a>
+<p class="lead">高知県で、いま日程が分かっているカーイベントはありません。見つかりしだい毎朝追加します。近くの県の予定もあわせてどうぞ。</p>
+<p class="lead"><a class="btn ghost" href="kochi-past.html">高知県のこれまでのイベントをすべて見る（8件）</a></p><div class="content"><h2 class="sec">四国のほかの県</h2></div><div class="links"><a href="tokushima.html">徳島県<span class="n">0</span></a><a href="kagawa.html">香川県<span class="n">0</span></a><a href="ehime.html">愛媛県<span class="n">0</span></a><a href="kochi.html">高知県<span class="n">0</span></a></div><div class="content"><h2 class="sec">月別に探す</h2></div><div class="links"><a href="../month/2027-01.html">2027年1月<span class="n">125</span></a><a href="../month/2027-02.html">2027年2月<span class="n">43</span></a><a href="../month/2027-03.html">2027年3月<span class="n">58</span></a><a href="../month/2027-04.html">2027年4月<span class="n">44</span></a><a href="../month/2027-05.html">2027年5月<span class="n">31</span></a><a href="../month/2027-06.html">2027年6月<span class="n">19</span></a><a href="../month/2027-07.html">2027年7月<span class="n">8</span></a><a href="../month/2027-08.html">2027年8月<span class="n">8</span></a><a href="../month/2027-09.html">2027年9月<span class="n">8</span></a><a href="../month/2027-10.html">2027年10月<span class="n">14</span></a><a href="../month/2027-11.html">2027年11月<span class="n">4</span></a><a href="../month/2027-12.html">2027年12月<span class="n">10</span></a></div><a class="btn ghost" href="./">都道府県の一覧へ</a><a class="btn ghost" href="../">CARJAMトップへ</a>
 </main>
 <footer>
   <a href="../">CARJAM — 日本全国のカーイベント情報</a>　|　<a href="../today/">今日の車イベント</a>　|　<a href="../weekend/">今週末の車イベント</a>　|　<a href="../area/">都道府県から探す</a>　|　<a href="../genre/">ジャンルから探す</a>　|　<a href="../blog.html">ブログ</a>　|　<a href="../privacy.html">プライバシーポリシー</a>
 </footer>
+<script>
+(function () { // 今日・明日・今度の土日の印を付け、終わった物は隠す（ページを作るのは朝9時ごろのため）
+  var n = new Date(Date.now() + 9 * 36e5), iso = function (k) { return new Date(+n + k * 864e5).toISOString().slice(0, 10); }, t = iso(0), w = n.getUTCDay(), sat = iso(w === 0 ? -1 : 6 - w), sun = iso(w === 0 ? 0 : 7 - w);
+  document.querySelectorAll('.ev').forEach(function (x) {
+    var d = x.dataset.d, e = x.dataset.e, s = '';
+    if (e < t) { if (!x.hasAttribute('data-old')) x.hidden = true; return; }
+    if (d <= t) s = '今日'; else if (d === iso(1)) s = '明日'; else if (d <= sun && e >= sat) s = '今週末';
+    if (s) x.querySelector('.cat').insertAdjacentHTML('afterend', '<span class="soon">' + s + '</span>');
+  });
+})();
+</script>
 </body>
 </html>

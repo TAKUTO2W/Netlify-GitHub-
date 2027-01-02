@@ -262,6 +262,28 @@ $pageTemplate = @'
     .evlist a { color: #fff; font-weight: 700; text-decoration: none; }
     .evlist a:hover { text-decoration: underline; }
     .evlist .sub { display: block; font-size: 12px; color: #888; margin-top: 2px; }
+    main:has(.evs), main:has(.prefs) { max-width: 940px; }
+    .evs { display: grid; gap: 14px; margin: 0 0 30px; }
+    .ev { --c: #8b8b95; display: grid; grid-template-columns: 92px minmax(0, 1fr) 160px; background: #151518; border: 1px solid #2a2a30; border-left: 5px solid var(--c); border-radius: 12px; overflow: hidden; }
+    .c-race { --c: #ff4d4d; } .c-custom { --c: #ff8c42; } .c-motor { --c: #60a5fa; } .c-classic { --c: #c084fc; } .c-meeting { --c: #4ade80; } .c-offroad { --c: #facc15; }
+    .ev .date { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #1d1d22; color: #fff; line-height: 1.25; padding: 14px 0; }
+    .ev .date small { font-size: 14px; font-weight: 700; } .ev .date b { font-size: 38px; font-weight: 900; line-height: 1.1; } .ev .date span { font-size: 13px; font-weight: 700; }
+    .ev .sun b, .ev .sun span { color: #ff6b78; } .ev .sat b, .ev .sat span { color: #6db3ff; }
+    .ev .body { padding: 14px 18px 16px; min-width: 0; }
+    .ev .cat, .ev .soon { display: inline-block; font-size: 12px; font-weight: 800; line-height: 1; padding: 5px 10px; border-radius: 5px; color: #111; background: var(--c); margin-right: 6px; }
+    .ev .soon { background: #e8001d; color: #fff; }
+    .ev h3 { font-size: 19px; line-height: 1.45; margin: 8px 0 10px; } .ev h3 a { color: #fff; text-decoration: none; } .ev h3 a:hover { text-decoration: underline; }
+    .ev dl { font-size: 14px; line-height: 1.6; } .ev dl div { display: flex; gap: 12px; padding: 2px 0; }
+    .ev dt { flex: 0 0 3em; color: #9a9aa3; font-weight: 700; } .ev dd { color: #e6e6ea; min-width: 0; overflow-wrap: anywhere; } .ev dd small { display: block; font-size: 12px; color: #9a9aa3; }
+    .ev .act { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 14px 16px 14px 0; }
+    .ev .pic img { display: block; width: 100%; max-height: 110px; object-fit: cover; object-position: top; border-radius: 8px; }
+    .ev .go, .ev .mp { display: block; text-align: center; font-size: 14px; font-weight: 800; text-decoration: none; padding: 10px 6px; border-radius: 8px; color: #fff; background: #e8001d; } .ev .go:hover { background: #ff1f3b; }
+    .ev .mp { background: none; border: 1px solid #45454d; font-size: 12px; font-weight: 700; padding: 7px 6px; }
+    .evrows { list-style: none; margin: 0 0 20px; font-size: 14px; } .evrows li { display: flex; gap: 14px; padding: 7px 0; border-bottom: 1px solid #1f1f23; } .evrows .d { flex: 0 0 6em; color: #9a9aa3; } .evrows a { color: #e6e6ea; text-decoration: none; } .evrows small { display: block; font-size: 12px; color: #9a9aa3; } .annual .d { flex-basis: 7em; }
+    @media (max-width: 640px) {
+      .ev { grid-template-columns: 62px minmax(0, 1fr); } .ev .date b { font-size: 27px; } .ev .date small, .ev .date span { font-size: 12px; } .ev .date { padding: 12px 0; grid-row: 1 / 3; }
+      .ev .body { padding: 12px 14px 4px; } .ev h3 { font-size: 17px; } .ev .act { grid-column: 2; flex-direction: row; flex-wrap: wrap; padding: 8px 14px 14px; } .ev .pic { flex: 0 0 100%; } .ev .pic img { max-height: 170px; } .ev .go, .ev .mp { flex: 1; align-self: stretch; display: flex; align-items: center; justify-content: center; }
+    }
     .map { display: inline-block; font-size: 12px; font-weight: 700; color: #fff; text-decoration: none; padding: 2px 12px; margin: 4px 0 0 4px; border: 1px solid #3a3a40; border-radius: 14px; }
     .content h2.sec { margin-top: 2em; }
     .notice { background: #141416; border-left: 3px solid #e8001d; padding: 12px 16px; margin: 20px 0; font-size: 14px; color: #fff; }
@@ -269,6 +291,7 @@ $pageTemplate = @'
     .links a { font-size: 13px; text-decoration: none; padding: 6px 12px; border: 1px solid #333; border-radius: 16px; color: #c9c9cf; }
     .links a:hover { border-color: #e8001d; color: #fff; }
     .links .n { color: #777; margin-left: 4px; }
+    [hidden] { display: none !important; }
     h2.sub-region { font-size: 13px; color: #888; margin: 14px 0 6px; }
     .related { margin-top: 28px; padding-top: 18px; border-top: 1px solid #222; font-size: 14px; }
     footer { border-top: 1px solid #222; padding: 24px 20px; text-align: center; font-size: 12px; color: #666; }
@@ -286,6 +309,17 @@ $pageTemplate = @'
 <footer>
   <a href="../index.html">CARJAM — 日本全国のカーイベント情報</a>　|　<a href="../today/">今日の車イベント</a>　|　<a href="../weekend/">今週末の車イベント</a>　|　<a href="../area/index.html">都道府県から探す</a>　|　<a href="../genre/index.html">ジャンルから探す</a>　|　<a href="../blog.html">ブログ</a>　|　<a href="../privacy.html">プライバシーポリシー</a>
 </footer>
+<script>
+(function () { // 今日・明日・今度の土日の印を付け、終わった物は隠す（ページを作るのは朝9時ごろのため）
+  var n = new Date(Date.now() + 9 * 36e5), iso = function (k) { return new Date(+n + k * 864e5).toISOString().slice(0, 10); }, t = iso(0), w = n.getUTCDay(), sat = iso(w === 0 ? -1 : 6 - w), sun = iso(w === 0 ? 0 : 7 - w);
+  document.querySelectorAll('.ev').forEach(function (x) {
+    var d = x.dataset.d, e = x.dataset.e, s = '';
+    if (e < t) { if (!x.hasAttribute('data-old')) x.hidden = true; return; }
+    if (d <= t) s = '今日'; else if (d === iso(1)) s = '明日'; else if (d <= sun && e >= sat) s = '今週末';
+    if (s) x.querySelector('.cat').insertAdjacentHTML('afterend', '<span class="soon">' + s + '</span>');
+  });
+})();
+</script>
 </body>
 </html>
 '@
@@ -364,22 +398,56 @@ function Get-EventTime($ev) {
     return ""
 }
 
+# 公式ページの画像のアドレス
+$FLY = $null
+if (Test-Path "$PROJECT_ROOT\data\flyers.js") {
+    $fRaw = [IO.File]::ReadAllText("$PROJECT_ROOT\data\flyers.js", [Text.Encoding]::UTF8)
+    if ($fRaw -match 'window\.EVENT_FLYERS\s*=\s*(\{[\s\S]*\});') { $FLY = $Matches[1] | ConvertFrom-Json }
+}
+
 # 一覧ページで使う部品
+# 終わった物の一覧は1行ずつ（日付と名前だけ）
+function Event-RowsHtml($list) {
+    $rows = foreach ($ev in @($list)) { "<li><span class=""d"">$(([string]$ev.date).Replace('-','/'))</span><a href=""../events/$($ev.id).html"">$(Esc-Html (([string]$ev.name) -replace '[|｜].*$', ''))</a></li>" }
+    return '<ul class="evrows">' + ($rows -join '') + '</ul>'
+}
+$CAT_CLASS = @{ 'レース・走行会' = 'race'; 'カスタムカー' = 'custom'; 'モーターショー' = 'motor'; 'クラシックカー' = 'classic'; 'カーミーティング' = 'meeting'; 'オフロード' = 'offroad' }
+# これからの物は1件1枚のカード（左に日付、真ん中に名前・日時・場所・内容、右に「詳しく見る」と地図）
 function Event-ListHtml($list) {
     $sb = New-Object System.Text.StringBuilder
-    [void]$sb.Append('<ul class="evlist">')
+    [void]$sb.Append('<div class="evs">')
     foreach ($ev in @($list)) {
-        $d = Format-DateDow $ev.date
-        if ($ev.endDate -and $ev.endDate -ne $ev.date) { $d += "〜" + (Format-DateDow $ev.endDate) }
-        $v = if ($ev.venue -and $ev.venue -ne "未定") { "・" + (Esc-Html $ev.venue) } else { "" }
+        $dt = [datetime]::ParseExact($ev.date, "yyyy-MM-dd", $null)
+        $end = if ($ev.endDate) { [string]$ev.endDate } else { [string]$ev.date }
+        $dow = [int]$dt.DayOfWeek
+        $url = "../events/$($ev.id).html"
+        $when = Format-DateDow $ev.date
+        if ($end -ne $ev.date) { $when += " 〜 " + ((Format-DateDow $end) -replace '^\d{4}年', '') }
         $t = Get-EventTime $ev
-        if ($t) { $d = "$d $t" }
-        $a = Get-EventAddress $ev
-        $m = Get-MapUrl $ev
-        $place = if ($a -or $m) { "<span class=""sub"">$(Esc-Html $a)$(Map-LinkHtml $m)</span>" } else { "" }
-        [void]$sb.Append("<li><a href=""../events/$($ev.id).html"">$(Esc-Html $ev.name)</a><span class=""sub"">$($d)・$(Esc-Html $ev.prefecture)$($v)・$(Esc-Html $ev.category)</span>$place</li>")
+        $desc = [string]$ev.description
+        $fee = if ($ev.PSObject.Properties['fee'] -and $ev.fee) { [string]$ev.fee } elseif ($desc -match '(?:入場・参加費|入場料|参加費)は「([^」]{1,60})」') { $Matches[1] } else { '' }
+        # 説明文のうち、日付・会場・時間のくり返しを除いた残りだけを「内容」に出す
+        $rest = (@(($desc -replace '\s+', ' ') -split '(?<=。)' | Where-Object { $_ -and $_ -notmatch '^\s*\d{4}年|で開催される|開催時間は|入場・参加費は|開催予定です|公式(サイト|情報)|ご確認' }) -join '').Trim()
+        if ($rest.Length -gt 72) { $rest = $rest.Substring(0, 70) + '…' }
+        $v = if ($ev.venue -and $ev.venue -ne '未定') { Remove-Pref ([string]$ev.venue) ([string]$ev.prefecture) } else { '' }
+        $a = Get-EventAddress $ev; $m = Get-MapUrl $ev
+        $cls = $CAT_CLASS[[string]$ev.category]; if (-not $cls) { $cls = 'etc' }
+        $f = if ($FLY) { $FLY.PSObject.Properties[[string]$ev.id] }
+        $img = if ($f -and $f.Value.img) { "<a class=""pic"" href=""$url""><img src=""$(Esc-Html $f.Value.img)"" alt="""" loading=""lazy"" onerror=""this.parentNode.remove()""></a>" } else { '' }
+        $dc = if ($dow -eq 0) { ' sun' } elseif ($dow -eq 6) { ' sat' } else { '' }
+        $old = if ($end -lt $todayStr) { ' data-old' } else { '' }
+        $nm = Esc-Html (([string]$ev.name) -replace '[|｜].*$', '')
+        $place = (Esc-Html $ev.prefecture) + $(if ($v) { '　' + (Esc-Html $v) } else { '（会場は公式の案内で）' }) + $(if ($a) { '<small>' + (Esc-Html $a) + '</small>' })
+        $rows = '<div><dt>日時</dt><dd>' + $when + $(if ($t) { ' <strong>' + (Esc-Html $t) + '</strong>' }) + '</dd></div><div><dt>場所</dt><dd>' + $place + '</dd></div>'
+        if ($fee) { $rows += '<div><dt>料金</dt><dd>' + (Esc-Html $fee) + '</dd></div>' }
+        if ($rest) { $rows += '<div><dt>内容</dt><dd>' + (Esc-Html $rest) + '</dd></div>' }
+        $mp = if ($m) { '<a class="mp" href="' + (Esc-Html $m) + '" target="_blank" rel="noopener">Googleマップ</a>' } else { '' }
+        $wd = '日月火水木金土'[$dow]
+        [void]$sb.Append("<article class=""ev c-$cls"" data-d=""$($ev.date)"" data-e=""$end""$old><div class=""date$dc""><small>$($dt.Month)月</small><b>$($dt.Day)</b><span>${wd}曜</span></div>" +
+            "<div class=""body""><span class=""cat"">$(Esc-Html $ev.category)</span><h3><a href=""$url"">$nm</a></h3><dl>$rows</dl></div>" +
+            "<div class=""act"">$img<a class=""go"" href=""$url"">詳しく見る</a>$mp</div></article>")
     }
-    [void]$sb.Append('</ul>')
+    [void]$sb.Append('</div>')
     return $sb.ToString()
 }
 
@@ -426,7 +494,7 @@ function Series-Html($ev) {
     elseif ($end -lt $todayStr) { $html += "<p class=""notice"">このイベントは終了しました。$(if ($next.Count) { "次の予定は下にあります。" })</p>" }
     if ($k -and $seriesPage.ContainsKey($k)) { $html += "<p class=""lead""><a class=""btn ghost"" href=""../series/$($seriesPage[$k]).html"">$(Esc-Html (Get-SeriesName $ev)) の次回とこれまでの日程</a></p>" }
     if ($next.Count) { $html += "<div class=""content""><h2 class=""sec"">次回の予定</h2></div>" + (Event-ListHtml $next) }
-    if ($past.Count) { $html += "<div class=""content""><h2 class=""sec"">これまでの開催</h2></div>" + (Event-ListHtml $past) }
+    if ($past.Count) { $html += "<div class=""content""><h2 class=""sec"">これまでの開催</h2></div>" + (Event-RowsHtml $past) }
     return $html
 }
 
@@ -458,11 +526,6 @@ function ItemList-JsonLd($name, $list) {
 $PH = $null
 $phRaw = [IO.File]::ReadAllText("$PROJECT_ROOT\data\photos.js", [Text.Encoding]::UTF8)
 if ($phRaw -match 'window\.EVENT_PHOTOS\s*=\s*(\{[\s\S]*\});') { $PH = $Matches[1] | ConvertFrom-Json }
-$FLY = $null
-if (Test-Path "$PROJECT_ROOT\data\flyers.js") {
-    $fRaw = [IO.File]::ReadAllText("$PROJECT_ROOT\data\flyers.js", [Text.Encoding]::UTF8)
-    if ($fRaw -match 'window\.EVENT_FLYERS\s*=\s*(\{[\s\S]*\});') { $FLY = $Matches[1] | ConvertFrom-Json }
-}
 # 公式ページのシェア用画像 → 本物の会場写真 の順。どちらも無ければ空（関係のない写真は出さない）
 function Get-EventPhoto($e) {
     if ($e.PSObject.Properties['image'] -and $e.image) { return @{ src = "$SITE_URL/$($e.image)"; og = "$SITE_URL/$($e.image)"; cap = '' } }
@@ -639,16 +702,16 @@ $DAY_SCRIPT = @'
 </script>
 '@
 
-# 県ページの上に出す「今日・今週末」。今日から8日間のうち、予定のある日だけ
-function Week-Html($pref, $list) {
-    $sb = New-Object System.Text.StringBuilder
-    foreach ($i in 0..7) {
-        $iso = (Get-Date).AddDays($i).ToString("yyyy-MM-dd")
-        $dl = @($list | Where-Object { $_.date -le $iso -and $(if ($_.endDate) { $_.endDate } else { $_.date }) -ge $iso })
-        if ($dl.Count) { [void]$sb.Append("<section class=""day"" data-date=""$iso""><div class=""content""><h2 class=""sec"">$(Format-DateDow $iso)（$($dl.Count)件）</h2></div>" + (Event-ListHtml $dl) + "</section>") }
-    }
-    if (-not $sb.Length) { return "<p class=""notice"">今日から1週間の$(Esc-Html $pref)の予定は、いま見つかっていません。次は $(Format-DateDow $list[0].date) の「$(Esc-Html ($list[0].name -replace '[|｜].*$', ''))」です。</p>" }
-    return "<p class=""notice"">$(Esc-Html $pref)の今日・今週末の車イベント</p>" + $sb.ToString() + $DAY_SCRIPT
+# これからの予定を月ごとの見出しで1回だけ並べる
+function Months-Html($list) {
+    return (@($list | Group-Object { $_.date.Substring(0,7) } | Sort-Object Name | ForEach-Object { "<div class=""content""><h2 class=""sec"">$(Month-Label $_.Name)（$($_.Count)件）</h2></div>" + (Event-ListHtml $_.Group) }) -join '')
+}
+# 毎年開かれているが、次の日程がまだ出ていない催し（data/annual-events.json。日付は書かない）
+$ANNUAL = @(); if (Test-Path "$PROJECT_ROOT\data\annual-events.json") { $ANNUAL = @([IO.File]::ReadAllText("$PROJECT_ROOT\data\annual-events.json", [Text.Encoding]::UTF8) | ConvertFrom-Json | ForEach-Object { $_ }) }
+function Annual-Html($pref) {
+    $l = @($ANNUAL | Where-Object { $_.prefecture -eq $pref }); if (-not $l.Count) { return '' }
+    $rows = foreach ($x in $l) { '<li><span class="d">' + (Esc-Html $x.usual) + '</span><span><a href="' + (Esc-Html $x.url) + '" target="_blank" rel="noopener">' + (Esc-Html $x.name) + '</a>' + $(if ($x.venue) { '<small>' + (Esc-Html $x.venue) + '</small>' }) + '</span></li>' }
+    return "<div class=""content""><h2 class=""sec"">毎年開かれているイベント（次の日程はまだ未発表）</h2></div><p class=""lead"">時期は例年の目安です。日程が出しだい、上の予定に載せます。</p><ul class=""evrows annual"">" + ($rows -join '') + '</ul>'
 }
 
 # 都道府県別。予定が0件でもページは残し、これまでのイベントを載せる
@@ -662,16 +725,16 @@ foreach ($pref in @($PREF_SLUG.Keys)) {
     $years = @($list | ForEach-Object { $_.date.Substring(0,4) } | Where-Object { [int]$_ -ge $yearNow } | Sort-Object -Unique | Select-Object -First 2)
     if ($years.Count -eq 0) { $years = @("$yearNow") }
     $title = "$($pref)のカーイベント・車イベント一覧【今日・今週末・$($years -join '・')年】| CARJAM"
-    $lead = if ($list.Count) { "$(Esc-Html $pref)で今後開催予定のカーイベントは <strong>$($list.Count)件</strong>（$(Format-DateDow $list[0].date)から）。イベント名を押すと、開催日・会場・公式情報をまとめたページが開きます。日程は変わることがあるので、お出かけ前に公式情報を確認してください。" }
-        else { "$(Esc-Html $pref)で、いま日程が分かっているカーイベントはありません。見つかりしだい毎朝追加します。近くの県の予定と、これまでに$(Esc-Html $pref)で開かれたイベントを載せています。" }
+    $lead = if ($list.Count) { "$(Esc-Html $pref)で今後開催予定のカーイベントは <strong>$($list.Count)件</strong>（$(Format-DateDow $list[0].date)から）。日程は変わることがあるので、お出かけ前に公式情報を確認してください。" }
+        else { "$(Esc-Html $pref)で、いま日程が分かっているカーイベントはありません。見つかりしだい毎朝追加します。同じ地方のほかの県の予定もあわせてどうぞ。" }
     $descText = if ($list.Count) { "$($pref)で開催予定のカーイベント$($list.Count)件を日付順に掲載。カーミーティング・旧車・カスタムカーショー・サーキット走行会など、$($pref)の車イベント情報をCARJAMでまとめてチェック。" }
         else { "$($pref)のカーイベント情報。これまでに開かれたイベントと、近くの県の予定をまとめています。新しい日程は毎朝追加します。" }
     $pm = @($prefMonth.Keys | Where-Object { $_.StartsWith("$pref|") -and $_.Substring($pref.Length + 1) -ge $todayStr.Substring(0,7) } | Sort-Object | ForEach-Object {
         $ym = $_.Substring($pref.Length + 1); "<a href=""$($slug)-$($ym).html"">$(Month-Label $ym)<span class=""n"">$($prefMonth[$_].Count)</span></a>" })
     $gl = @($GENRES | Where-Object { $genrePref.ContainsKey("$slug-$($_.slug)") } | ForEach-Object { "<a href=""$slug-$($_.slug).html"">$(Esc-Html $_.word)</a>" })
     $pastAll = @($all | Where-Object { $_.date -lt $todayStr -and $list -notcontains $_ } | Sort-Object date -Descending)
-    if ($pastAll.Count -gt 15) {
-        $sec = foreach ($g in ($pastAll | Group-Object { $_.date.Substring(0,4) } | Sort-Object Name -Descending)) { "<div class=""content""><h2 class=""sec"">$($g.Name)年（$($g.Count)件）</h2></div>" + (Event-ListHtml $g.Group) }
+    if ($pastAll.Count) {
+        $sec = foreach ($g in ($pastAll | Group-Object { $_.date.Substring(0,4) } | Sort-Object Name -Descending)) { "<div class=""content""><h2 class=""sec"">$($g.Name)年（$($g.Count)件）</h2></div>" + (Event-RowsHtml $g.Group) }
         New-Page "$($pref)でこれまでに開かれた車イベント一覧 | CARJAM" "$($pref)でこれまでに開かれたカーイベント$($pastAll.Count)件を年ごとに掲載。毎年あるイベントの時期や会場を確かめるのに使えます。" "$SITE_URL/area/$($slug)-past.html" (ItemList-JsonLd "$($pref)でこれまでに開かれたカーイベント" $pastAll) ("<div class=""chip"">$(Esc-Html $pref)</div>`n<h1>$(Esc-Html $pref)でこれまでに開かれた車イベント</h1>`n<p class=""lead"">終わったイベントの記録です。これからの予定は <a href=""$($slug).html"">$(Esc-Html $pref)のカーイベント一覧</a> にあります。</p>`n" + ($sec -join "")) "$PROJECT_ROOT\area\$($slug)-past.html"
         $hubUrls += "$SITE_URL/area/$($slug)-past.html"
     }
@@ -679,10 +742,9 @@ foreach ($pref in @($PREF_SLUG.Keys)) {
         "<h1>$(Esc-Html $pref)のカーイベント一覧</h1>`n" +
         "<p class=""lead"">$lead</p>`n" +
         $(if ($pm.Count + $gl.Count) { "<div class=""links"">" + (($pm + $gl) -join "") + "</div>" }) +
-        $(if ($list.Count) { Week-Html $pref $list }) +
-        $(if ($list.Count) { "<div class=""content""><h2 class=""sec"">$(Esc-Html $pref)のこれからの予定（$($list.Count)件）</h2></div>" + (Event-ListHtml $list) }) +
-        $(if ($done.Count) { "<div class=""content""><h2 class=""sec"">これまでに$(Esc-Html $pref)で開かれたイベント</h2></div>" + (Event-ListHtml $done) }) +
-        $(if ($pastAll.Count -gt 15) { "<p class=""lead""><a class=""btn ghost"" href=""$($slug)-past.html"">$(Esc-Html $pref)のこれまでのイベントをすべて見る（$($pastAll.Count)件）</a></p>" }) +
+        $(if ($list.Count) { Months-Html $list }) + (Annual-Html $pref) +
+        $(if ($list.Count -lt 5) { $near = @($REGION_PREFS[$region] | Where-Object { $_ -ne $pref } | ForEach-Object { $upcomingByPref[$_] } | Where-Object { $_ } | Sort-Object date | Select-Object -First 8); if ($near.Count) { "<div class=""content""><h2 class=""sec"">$(Esc-Html $region)のほかの県の予定</h2></div>" + (Event-ListHtml $near) } }) +
+        $(if ($pastAll.Count) { "<p class=""lead""><a class=""btn ghost"" href=""$($slug)-past.html"">$(Esc-Html $pref)のこれまでのイベントをすべて見る（$($pastAll.Count)件）</a></p>" }) +
         "<div class=""content""><h2 class=""sec"">$(Esc-Html $region)のほかの県</h2></div>" + (Region-LinksHtml $region) +
         "<div class=""content""><h2 class=""sec"">月別に探す</h2></div>" + (Month-LinksHtml "../month/") +
         "<a class=""btn ghost"" href=""index.html"">都道府県の一覧へ</a><a class=""btn ghost"" href=""../index.html"">CARJAMトップへ</a>"
@@ -798,7 +860,7 @@ foreach ($k in @($seriesPage.Keys | Sort-Object)) {
         $(foreach ($pair in @(@("hours","開催時間"), @("fee","料金"), @("parking","駐車場"), @("access","行き方"))) { if ($ev.PSObject.Properties[$pair[0]] -and $ev.($pair[0])) { "<div><dt>$($pair[1])</dt><dd>$(Esc-Html $ev.($pair[0]))</dd></div>" } }) + "</div>`n" +
         "<a class=""btn"" href=""../events/$($ev.id).html"">$(if ($next.Count) { "次回の" } else { "前回の" })くわしい情報を見る</a>" +
         $(if ($next.Count) { "<div class=""content""><h2 class=""sec"">これからの日程（$($next.Count)回）</h2></div>" + (Event-ListHtml $next) }) +
-        $(if ($past.Count) { "<div class=""content""><h2 class=""sec"">これまでの開催（$($past.Count)回）</h2></div>" + (Event-ListHtml $past) }) +
+        $(if ($past.Count) { "<div class=""content""><h2 class=""sec"">これまでの開催（$($past.Count)回）</h2></div>" + (Event-RowsHtml $past) }) +
         "<p class=""lead"">日程は変わることがあります。お出かけ前に主催者の発表を確認してください。</p>" + (Nearby-Html $ev) + (Related-LinksHtml $ev)
     New-Page $title $descText $canonical (ItemList-JsonLd $nm (@($next) + @($past))) $body "$PROJECT_ROOT\series\$($seriesPage[$k]).html" (@($sl | ForEach-Object { "$($_.id)$($_.date)$($_.venue)" }) -join '|')
     $hubUrls += $canonical
@@ -819,7 +881,7 @@ foreach ($gn in $GENRES) {
         "<p class=""lead"">これから全国で開かれる$($gn.name)のイベントは <strong>$($gu.Count)件</strong>。日付の早い順に、月ごとに並べています。毎朝更新しています。</p>`n" +
         $(if ($prefLinks.Count) { "<div class=""content""><h2 class=""sec"">県ごとに見る</h2></div><div class=""links"">" + ($prefLinks -join "") + "</div>" }) +
         ($sec -join "") +
-        $(if ($gp.Count) { "<div class=""content""><h2 class=""sec"">最近開かれたイベント</h2></div>" + (Event-ListHtml ($gp | Select-Object -First 20)) }) +
+        $(if ($gp.Count) { "<div class=""content""><h2 class=""sec"">最近開かれたイベント</h2></div>" + (Event-RowsHtml ($gp | Select-Object -First 20)) }) +
         "<a class=""btn ghost"" href=""index.html"">ほかのジャンル</a><a class=""btn ghost"" href=""../area/index.html"">都道府県から探す</a>"
     New-Page "$($gn.word)の日程一覧【全国・$($yl -join '・')年】| CARJAM" "全国の$($gn.name)イベント$($gu.Count)件を日付順に掲載。会場の住所・時間・地図つきで、県ごとにも探せます。毎朝更新。" $canonical (ItemList-JsonLd "全国の$($gn.name)イベント" $(if ($gu.Count) { $gu } else { $gp })) $body "$PROJECT_ROOT\genre\$($gn.slug).html"
     $hubUrls += $canonical
@@ -835,7 +897,7 @@ foreach ($gn in $GENRES) {
             "<p class=""lead"">$(if ($pu.Count) { "これから$(Esc-Html $pref)で開かれる$($gn.name)のイベントは <strong>$($pu.Count)件</strong>。次は $(Format-DateDow $pu[0].date) です。" } else { "$(Esc-Html $pref)の$($gn.name)のイベントで、いま日程が分かっている物はありません。近くの県の予定と、これまでの開催を載せています。" })毎朝更新しています。</p>`n" +
             $(if ($pu.Count) { "<div class=""content""><h2 class=""sec"">これからの予定</h2></div>" + (Event-ListHtml $pu) }) +
             $(if ($near.Count) { "<div class=""content""><h2 class=""sec"">近くの県の$($gn.word)</h2></div>" + (Event-ListHtml $near) }) +
-            $(if ($pp.Count) { "<div class=""content""><h2 class=""sec"">これまでの開催</h2></div>" + (Event-ListHtml $pp) }) +
+            $(if ($pp.Count) { "<div class=""content""><h2 class=""sec"">これまでの開催</h2></div>" + (Event-RowsHtml $pp) }) +
             "<a class=""btn ghost"" href=""$($PREF_SLUG[$pref]).html"">$(Esc-Html $pref)のイベントをすべて見る</a><a class=""btn ghost"" href=""../genre/$($gn.slug).html"">全国の$($gn.word)</a>"
         New-Page "$($pref)の$($gn.word)・日程一覧【$($yl -join '・')年】| CARJAM" "$($pref)の$($gn.name)イベント。$(if ($pu.Count) { "これからの$($pu.Count)件" } else { "近くの県の予定" })とこれまでの開催を、会場の住所・時間・地図つきで掲載。毎朝更新。" $canonical (ItemList-JsonLd "$($pref)の$($gn.name)イベント" $(if ($pu.Count) { $pu } else { $pp })) $body "$PROJECT_ROOT\area\$gk.html"
         $hubUrls += $canonical
@@ -929,6 +991,10 @@ foreach ($p in $posts) {
     $canonical = "$SITE_URL/articles/$($p.id).html"
     $dateJp = Format-DateJp $p.date
     $title = "$($p.title) | CARJAMブログ"
+    # アイキャッチ（scripts/gen-eyecatch.py が作る）
+    $hasEye = Test-Path "$PROJECT_ROOT\images\blog\$($p.id).jpg"
+    $eye = if ($hasEye) { "$SITE_URL/images/blog/$($p.id).jpg" } else { "$SITE_URL/images/og-image.png" }
+    $script:ogImage = if ($hasEye) { $eye } else { '' }
     $descText = $p.excerpt
 
     $ld = [ordered]@{
@@ -941,7 +1007,7 @@ foreach ($p in $posts) {
         author     = [ordered]@{ "@type" = "Organization"; name = "CARJAM" }
         publisher  = [ordered]@{ "@type" = "Organization"; name = "CARJAM"; url = $SITE_URL }
         mainEntityOfPage = $canonical
-        image      = @("$SITE_URL/images/og-image.png")
+        image      = @($eye)
         description = $p.excerpt
     }
     $jsonLd = $ld | ConvertTo-Json -Depth 6 -Compress
@@ -952,9 +1018,11 @@ foreach ($p in $posts) {
 
     $body = "<div class=""chip"">$(Esc-Html $p.category)</div>`n" +
         "<h1>$(Esc-Html $p.title)</h1>`n" +
-        "<div class=""meta""><div><dt>公開日</dt><dd>$dateJp</dd></div></div>`n" +
+        $(if ($hasEye) { "<figure class=""photo""><img src=""../images/blog/$($p.id).jpg"" alt=""$(Esc-Html $p.title)"" width=""1200"" height=""630""></figure>`n" }) +
+        "<p class=""lead"">公開日: $dateJp</p>`n" +
         "<div class=""content"">$contentHtml</div>`n" +
         "<div class=""tags"">$(($p.tags | ForEach-Object { "#" + (Esc-Html $_) }) -join " ")</div>`n" +
+        "<p class=""lead""><a class=""btn ghost"" href=""https://twitter.com/intent/tweet?text=$([uri]::EscapeDataString($p.title))&amp;url=$([uri]::EscapeDataString($canonical))"" target=""_blank"" rel=""noopener"">Xでシェア</a><a class=""btn ghost"" href=""https://social-plugins.line.me/lineit/share?url=$([uri]::EscapeDataString($canonical))"" target=""_blank"" rel=""noopener"">LINEでシェア</a></p>`n" +
         "<div class=""extra""><link rel=""stylesheet"" href=""/css/article-extra.css"">`n" +
         (Article-EventsHtml $p.tags) + (Article-ItemsHtml $p.id) + $SHOPS_HTML + "</div>" +
         "<a class=""btn ghost"" href=""../blog.html"">ブログ一覧へ戻る</a>"

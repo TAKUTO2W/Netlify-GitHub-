@@ -37,6 +37,9 @@ if (Test-Path "$itemsTool\src\carjamItems.ts") {
     Pop-Location
 }
 
+# 新しい記事のアイキャッチ画像を作る（images/blog/番号.jpg）
+& "C:\Users\user\AppData\Local\Programs\Python\Python312\python.exe" -I -X utf8 "$scriptDir\gen-eyecatch.py" | ForEach-Object { Write-Log $_ }
+
 # イベント・記事の個別ページと sitemap.xml を生成（SEO用）
 & "$scriptDir\gen-pages.ps1"
 
@@ -61,7 +64,7 @@ try {
     Set-Location $PROJECT_ROOT
     $git = "C:\Program Files\Git\cmd\git.exe"
     # area / month は gen-pages.ps1 が作る都道府県別・月別の一覧ページ（2026-09-14 追加）
-    & $git add -A data/flyers.js data/flyers-checked.json data/new-events.js data/new-blog-posts.js data/updates.js data/known-event-urls.json data/article-items data/item-keywords.json data/page-map.json data/lastmod.json _redirects events articles area month series genre today weekend sitemap.xml
+    & $git add -A images/blog data/flyers.js data/flyers-checked.json data/new-events.js data/new-blog-posts.js data/updates.js data/known-event-urls.json data/article-items data/item-keywords.json data/page-map.json data/lastmod.json _redirects events articles area month series genre today weekend sitemap.xml
     $today = Get-Date -Format "yyyy-MM-dd"
     & $git commit -m "auto update: $today"
     & $git push

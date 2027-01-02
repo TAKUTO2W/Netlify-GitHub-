@@ -30,6 +30,8 @@
 
     .blog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 20px; }
     .blog-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; cursor: pointer; transition: all .2s; }
+    a.blog-card, a.sidebar-post { display: block; color: inherit; text-decoration: none; }
+    .blog-eye { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; }
     .blog-card:hover { border-color: rgba(232,0,29,.3); transform: translateY(-2px); }
     .blog-card-cat-bar { height: 3px; }
     .bar-custom { background: #ff6b00; }
@@ -48,23 +50,6 @@
     .blog-read-more { font-size: 12px; color: var(--red); display: flex; align-items: center; gap: 4px; }
 
     /* ARTICLE MODAL */
-    .article-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.88); backdrop-filter: blur(10px); z-index: 200; display: flex; align-items: flex-start; justify-content: center; padding: 20px; overflow-y: auto; opacity: 0; pointer-events: none; transition: opacity .2s; }
-    .article-overlay.open { opacity: 1; pointer-events: all; }
-    .article-modal { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); max-width: 720px; width: 100%; margin: auto; }
-    .article-header { padding: 28px 32px 20px; border-bottom: 1px solid var(--border); }
-    .article-body { padding: 28px 32px; }
-    .article-title { font-size: 22px; font-weight: 800; color: #fff; line-height: 1.4; margin-bottom: 12px; }
-    .article-content { font-size: 14px; color: var(--text-muted); line-height: 1.85; white-space: pre-wrap; }
-    .article-content strong { color: var(--text); }
-    /* HTML形式の生成記事用 */
-    .article-content.html-mode { white-space: normal; }
-    .article-content.html-mode h2 { font-size: 16px; color: var(--text); margin: 1.6em 0 0.6em; padding-left: 10px; border-left: 3px solid var(--red); }
-    .article-content.html-mode p { margin: 0 0 1em; }
-    .article-content.html-mode ul, .article-content.html-mode ol { margin: 0 0 1em; padding-left: 1.4em; }
-    .article-content.html-mode li { margin-bottom: 0.4em; }
-    .article-close { float: right; width: 32px; height: 32px; border: 1px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 16px; cursor: pointer; transition: all .2s; }
-    .article-close:hover { border-color: var(--red); color: var(--red); }
-    .article-share { display: flex; gap: 8px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
     .share-label { font-size: 12px; color: var(--text-dim); align-self: center; }
     .share-x { background: #000; border: 1px solid #333; color: #fff; padding: 7px 14px; border-radius: var(--radius); font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: background .2s; }
     .share-x:hover { background: #111; }
@@ -153,32 +138,6 @@
 </main>
 
 <!-- ARTICLE MODAL -->
-<div class="article-overlay" id="article-overlay">
-  <div class="article-modal">
-    <div class="article-header">
-      <button class="article-close" onclick="closeArticle()"><i class="ti ti-x"></i></button>
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
-        <span id="article-cat-tag" class="blog-cat-tag"></span>
-        <span id="article-date" style="font-size:12px;color:var(--text-dim)"></span>
-      </div>
-      <div class="article-title" id="article-title"></div>
-    </div>
-    <div class="article-body">
-      <div class="article-content" id="article-content"></div>
-      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
-        <div style="font-size:11px;color:var(--text-dim);margin-bottom:8px">タグ:</div>
-        <div id="article-tags" style="display:flex;gap:6px;flex-wrap:wrap"></div>
-      </div>
-      <div id="article-extra"></div>
-      <div class="article-share">
-        <span class="share-label">シェア:</span>
-        <button class="share-x" id="article-share-x"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.737-8.849L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> Xでシェア</button>
-        <a class="share-line" id="article-share-line" href="#" target="_blank"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 5.48 2 9.5c0 3.58 3.16 6.59 7.44 7.17.29.06.68.19.78.43.09.22.06.57.03.79l-.13.77c-.04.22-.18.87.77.47.94-.4 5.09-3 6.95-5.13C19.44 12.37 22 11.05 22 9.5 22 5.48 17.52 2 12 2z"/></svg> LINEでシェア</a>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- LINE -->
 <div class="line-banner">
   <div class="line-banner-inner">
@@ -225,8 +184,8 @@ function renderBlog() {
 
   document.getElementById('blog-grid').innerHTML = posts.map(p => {
     const isCustom = p.category === 'カスタム情報';
-    return `<div class="blog-card" onclick="openArticle(${p.id})">
-      <div class="blog-card-cat-bar ${isCustom ? 'bar-custom' : 'bar-trouble'}"></div>
+    return `<a class="blog-card" href="articles/${p.id}.html">
+      <img class="blog-eye" src="images/blog/${p.id}.jpg" alt="" width="1200" height="630" loading="lazy" onerror="this.remove()">
       <div class="blog-card-body">
         <div class="blog-card-meta">
           <span class="blog-cat-tag ${isCustom ? 'tag-custom' : 'tag-trouble'}">${p.category}</span>
@@ -237,53 +196,22 @@ function renderBlog() {
         <div class="blog-tags">${p.tags.slice(0,4).map(t => `<span class="blog-tag">#${t}</span>`).join('')}</div>
       </div>
       <div class="blog-card-foot"><span class="blog-read-more">続きを読む <i class="ti ti-arrow-right" style="font-size:12px"></i></span></div>
-    </div>`;
+    </a>`;
   }).join('');
 }
 
 function renderSidebar() {
   const recent = [...BLOG_POSTS].sort((a,b) => new Date(b.date)-new Date(a.date)).slice(0,5);
   document.getElementById('sidebar-recent').innerHTML = recent.map(p =>
-    `<div class="sidebar-post" onclick="openArticle(${p.id})">
+    `<a class="sidebar-post" href="articles/${p.id}.html">
       <div class="sidebar-post-title">${p.title}</div>
       <div class="sidebar-post-date">${p.date}</div>
-    </div>`).join('');
+    </a>`).join('');
 
   const allTags = [...new Set(BLOG_POSTS.flatMap(p => p.tags))].slice(0,12);
   document.getElementById('sidebar-tags').innerHTML = allTags.map(t =>
     `<span class="sidebar-tag" onclick="filterByTag('${t}')">#${t}</span>`).join('');
 }
-
-function openArticle(id) {
-  const p = BLOG_POSTS.find(x => x.id === id);
-  const isCustom = p.category === 'カスタム情報';
-  document.getElementById('article-title').textContent = p.title;
-  document.getElementById('article-date').textContent = p.date;
-  const catTag = document.getElementById('article-cat-tag');
-  catTag.textContent = p.category;
-  catTag.className = 'blog-cat-tag ' + (isCustom ? 'tag-custom' : 'tag-trouble');
-  // 生成記事はHTML形式、ベース記事はプレーンテキスト形式の両対応
-  const contentEl = document.getElementById('article-content');
-  const isHtml = /<(h2|p|ul|ol|li|strong|br)[\s>]/i.test(p.content);
-  contentEl.classList.toggle('html-mode', isHtml);
-  if (isHtml) { contentEl.innerHTML = p.content; } else { contentEl.textContent = p.content; }
-  document.getElementById('article-tags').innerHTML = p.tags.map(t => `<span class="blog-tag">#${t}</span>`).join('');
-  // 記事ページの下にある「イベント・関連商品・お店」をそのまま借りて出す
-  const extra = document.getElementById('article-extra');
-  extra.innerHTML = '';
-  extra.dataset.id = id;
-  fetch(`/articles/${id}.html`).then(r => r.ok ? r.text() : '').then(t => {
-    const el = new DOMParser().parseFromString(t, 'text/html').querySelector('.extra');
-    if (el && extra.dataset.id === String(id)) extra.replaceChildren(el);
-  }).catch(() => {});
-  const url = encodeURIComponent(location.href);
-  const text = encodeURIComponent(p.title + ' | CARJAM');
-  document.getElementById('article-share-x').onclick = () => window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`);
-  document.getElementById('article-share-line').href = `https://social-plugins.line.me/lineit/share?url=${url}&text=${text}`;
-  document.getElementById('article-overlay').classList.add('open');
-}
-function closeArticle() { document.getElementById('article-overlay').classList.remove('open'); }
-document.getElementById('article-overlay').addEventListener('click', e => { if(e.target===document.getElementById('article-overlay')) closeArticle(); });
 
 function filterByTag(tag) {
   currentCat = 'すべて';
@@ -293,8 +221,8 @@ function filterByTag(tag) {
   document.getElementById('blog-count').textContent = posts.length + '件';
   document.getElementById('blog-grid').innerHTML = posts.map(p => {
     const isCustom = p.category === 'カスタム情報';
-    return `<div class="blog-card" onclick="openArticle(${p.id})">
-      <div class="blog-card-cat-bar ${isCustom ? 'bar-custom' : 'bar-trouble'}"></div>
+    return `<a class="blog-card" href="articles/${p.id}.html">
+      <img class="blog-eye" src="images/blog/${p.id}.jpg" alt="" width="1200" height="630" loading="lazy" onerror="this.remove()">
       <div class="blog-card-body">
         <div class="blog-card-meta"><span class="blog-cat-tag ${isCustom ? 'tag-custom' : 'tag-trouble'}">${p.category}</span><span class="blog-date">${p.date}</span></div>
         <div class="blog-card-title">${p.title}</div>
@@ -302,7 +230,7 @@ function filterByTag(tag) {
         <div class="blog-tags">${p.tags.slice(0,4).map(t => `<span class="blog-tag">#${t}</span>`).join('')}</div>
       </div>
       <div class="blog-card-foot"><span class="blog-read-more">続きを読む <i class="ti ti-arrow-right" style="font-size:12px"></i></span></div>
-    </div>`;
+    </a>`;
   }).join('');
 }
 
